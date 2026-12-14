@@ -1,158 +1,319 @@
-/* Hedgerow — card illustrations as inline SVG symbols.
- * Injected once per page; every card then uses a tiny <use> reference,
- * which keeps the DOM small on Fire TV. Shapes differ per card so nothing
- * relies on colour alone, and every card also shows its name. */
+/* Hedgerow — storybook card illustrations as inline SVG symbols.
+ *
+ * Every card is a family frame (wash, ground, double border) plus layered parts.
+ * Parts that can move (a flower head, a hedgehog's eye, a lantern flame) are
+ * separate <use> layers wrapped in a <g class="a-…">, so idle animations move a
+ * single small group with transform/opacity only. Symbols are injected once per
+ * page and referenced with <use>, which keeps the DOM small on Fire TV.
+ * Shapes differ per card and every card also shows its name, so nothing relies
+ * on colour alone. */
 var HedgerowArt = (function () {
-  var INK = '#4a3f35', LEAF = '#8fae8b', STEM = '#6f8a4e';
-  var S = 'stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
-
-  function stem(x1, y1, x2, y2) {
-    return '<path d="M' + x1 + ' ' + y1 + ' Q' + (x1 - 3) + ' ' + ((y1 + y2) / 2) + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="' + STEM + '" stroke-width="4" stroke-linecap="round"/>';
-  }
-  function leaf(x, y, dir) {
-    var d = dir < 0 ? 'M' + x + ' ' + y + ' q-15 -3 -19 -14 q13 0 19 9z' : 'M' + x + ' ' + y + ' q15 -3 19 -14 q-13 0 -19 9z';
-    return '<path d="' + d + '" fill="' + LEAF + '" ' + S + '/>';
-  }
-  function petals(cx, cy, n, dist, rx, ry, fill) {
+  var INK = '#5b4636', STEM = '#5f8a4a', LEAF = '#8fb47c', LEAF2 = '#9cc089';
+  function S(w) { return 'stroke="' + INK + '" stroke-width="' + (w || 2.2) + '" stroke-linejoin="round" stroke-linecap="round"'; }
+  function line(d, color, w, extra) { return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+  function hi(d, w, op) { return line(d, '#fff', w || 2.4, ' stroke-opacity="' + (op || 0.6) + '"'); }
+  function rot(shape, n, cx, cy, off) {
     var out = '';
-    for (var i = 0; i < n; i++) {
-      var a = 360 / n * i;
-      out += '<ellipse cx="' + cx + '" cy="' + (cy - dist) + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" ' + S + ' transform="rotate(' + a + ' ' + cx + ' ' + cy + ')"/>';
-    }
+    for (var i = 0; i < n; i++) out += '<g transform="rotate(' + ((360 / n) * i + (off || 0)) + ' ' + cx + ' ' + cy + ')">' + shape + '</g>';
     return out;
   }
+  function leafShape(d, fill, vein) { return '<path d="' + d + '" fill="' + (fill || LEAF) + '" ' + S(1.8) + '/>' + (vein ? line(vein, '#6f9a5c', 1.2) : ''); }
 
-  var SYMBOLS = {
-    rose:
-      stem(50, 58, 50, 94) + leaf(50, 80, -1) + leaf(50, 70, 1) +
-      '<circle cx="50" cy="38" r="23" fill="#e6a6aa" ' + S + '/>' +
-      '<path d="M50 38 m-11 0 a11 11 0 1 1 11 11 a7 7 0 1 1 -7 -7 a3.5 3.5 0 1 1 3.5 3.5" fill="none" stroke="#a9575e" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<path d="M30 30 q7 -15 22 -14" fill="none" stroke="#a9575e" stroke-width="2.6" stroke-linecap="round"/>',
-    buttercup:
-      stem(50, 52, 50, 94) + leaf(50, 78, 1) +
-      petals(50, 38, 5, 15, 11, 13, '#f2cd63') +
-      '<circle cx="50" cy="38" r="8" fill="#e0893c" ' + S + '/>',
-    bluebell:
-      '<path d="M28 94 Q26 40 72 18" fill="none" stroke="' + STEM + '" stroke-width="4" stroke-linecap="round"/>' + leaf(29, 84, 1) +
-      bell(64, 24) + bell(46, 34) + bell(34, 52),
-    lavender:
-      stalk(36, 94, 30, 28) + stalk(50, 94, 50, 18) + stalk(64, 94, 70, 28) +
-      '<path d="M40 86 q10 -6 20 0" fill="none" stroke="' + STEM + '" stroke-width="3" stroke-linecap="round"/>',
-    beehive:
-      '<rect x="20" y="68" width="60" height="16" rx="8" fill="#e4b95f" ' + S + '/>' +
-      '<rect x="24" y="54" width="52" height="16" rx="8" fill="#e9c272" ' + S + '/>' +
-      '<rect x="29" y="40" width="42" height="16" rx="8" fill="#e4b95f" ' + S + '/>' +
-      '<rect x="35" y="27" width="30" height="15" rx="7.5" fill="#e9c272" ' + S + '/>' +
-      '<path d="M44 84 v-8 a6 6 0 0 1 12 0 v8z" fill="' + INK + '"/>' +
-      '<path d="M14 90 h72" ' + S + ' fill="none"/>' +
-      bee(76, 22),
-    veggie:
-      '<path d="M50 94 L34 46 Q50 36 66 46 Z" fill="#e58d4f" ' + S + '/>' +
-      '<path d="M41 58 h7 M44 70 h8 M47 82 h5 M55 52 h6" ' + S + ' fill="none"/>' +
-      '<path d="M50 42 q-6 -16 -16 -24 M50 42 q0 -18 2 -30 M50 42 q8 -14 18 -20" fill="none" stroke="' + STEM + '" stroke-width="5" stroke-linecap="round"/>',
-    birdbath:
-      '<path d="M42 86 l3 -30 h10 l3 30z" fill="#d9cfbf" ' + S + '/>' +
-      '<rect x="32" y="84" width="36" height="9" rx="4" fill="#cfc4b2" ' + S + '/>' +
-      '<path d="M16 46 h68 q-4 16 -34 16 q-30 0 -34 -16z" fill="#e3dacb" ' + S + '/>' +
-      '<ellipse cx="50" cy="47" rx="27" ry="4" fill="#a9cbe0"/>' +
-      '<circle cx="70" cy="34" r="9" fill="#b68b6a" ' + S + '/>' +
-      '<circle cx="76" cy="28" r="6" fill="#b68b6a" ' + S + '/>' +
-      '<path d="M81 28 l6 1 l-6 2z" fill="#e0a04a" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<circle cx="77" cy="27" r="1.4" fill="' + INK + '"/>',
-    hedgehog:
-      '<path d="M14 72 L18 56 L24 62 L27 46 L35 55 L39 38 L47 50 L53 34 L58 49 L66 38 L67 54 L76 50 L74 72 Z" fill="#8f6c50" ' + S + '/>' +
-      '<path d="M66 72 Q66 50 80 52 Q92 56 92 68 Q90 74 80 74 Z" fill="#ecd4b4" ' + S + '/>' +
-      '<circle cx="92" cy="66" r="3" fill="' + INK + '"/>' +
-      '<circle cx="80" cy="61" r="2" fill="' + INK + '"/>' +
-      '<path d="M14 72 h66" ' + S + ' fill="none"/>' +
-      '<path d="M30 72 v6 M58 72 v6" ' + S + ' fill="none"/>' +
-      '<path d="M6 86 q22 -6 44 0 q22 6 44 0" fill="none" stroke="' + LEAF + '" stroke-width="3" stroke-linecap="round"/>',
-    mushroom:
-      '<ellipse cx="50" cy="86" rx="40" ry="8" fill="none" stroke="' + LEAF + '" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>' +
-      '<path d="M32 84 v-22 h14 v22z" fill="#f4ead8" ' + S + '/>' +
-      '<path d="M14 62 q0 -30 25 -30 q25 0 25 30z" fill="#c9625f" ' + S + '/>' +
-      '<circle cx="28" cy="50" r="4" fill="#fbf6ea"/><circle cx="42" cy="42" r="5" fill="#fbf6ea"/><circle cx="52" cy="54" r="3.5" fill="#fbf6ea"/>' +
-      '<path d="M66 86 v-14 h10 v14z" fill="#f4ead8" ' + S + '/>' +
-      '<path d="M57 72 q0 -18 14 -18 q14 0 14 18z" fill="#d9847f" ' + S + '/>' +
-      '<circle cx="67" cy="64" r="2.6" fill="#fbf6ea"/><circle cx="77" cy="66" r="2.2" fill="#fbf6ea"/>',
-    strawberry:
-      '<path d="M50 92 C26 78 20 52 32 42 C40 36 60 36 68 42 C80 52 74 78 50 92 Z" fill="#d95c62" ' + S + '/>' +
-      seeds() +
-      '<path d="M50 40 l-14 -6 l10 -2 l-4 -10 l8 7 l2 -11 l3 11 l8 -7 l-4 10 l10 2z" fill="' + LEAF + '" ' + S + '/>',
-    sunflower:
-      stem(50, 60, 50, 96) + leaf(50, 82, -1) +
-      petals(50, 38, 12, 18, 6, 11, '#f2c14e') +
-      '<circle cx="50" cy="38" r="13" fill="#8a5a3c" ' + S + '/>' +
-      '<circle cx="46" cy="35" r="1.8" fill="#c9965f"/><circle cx="54" cy="37" r="1.8" fill="#c9965f"/><circle cx="49" cy="43" r="1.8" fill="#c9965f"/>',
-    pumpkin:
-      '<path d="M50 32 q2 -12 10 -14" fill="none" stroke="#7a5a3a" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M60 22 q12 -4 14 6" fill="none" stroke="' + STEM + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<ellipse cx="34" cy="62" rx="20" ry="26" fill="#e08a49" ' + S + '/>' +
-      '<ellipse cx="66" cy="62" rx="20" ry="26" fill="#e08a49" ' + S + '/>' +
-      '<ellipse cx="50" cy="62" rx="16" ry="28" fill="#eb9a58" ' + S + '/>',
-    lantern:
-      '<circle cx="50" cy="56" r="34" fill="#f6dc8f" opacity="0.35"/>' +
-      '<path d="M50 6 v10" ' + S + ' fill="none"/>' +
-      '<circle cx="50" cy="20" r="5" fill="none" ' + S + '/>' +
-      '<path d="M36 30 h28 l-4 -6 h-20z" fill="#6f6a60" ' + S + '/>' +
-      '<rect x="34" y="30" width="32" height="44" rx="6" fill="#f7dd90" ' + S + '/>' +
-      '<path d="M44 30 v44 M56 30 v44" stroke="' + INK + '" stroke-width="2" fill="none"/>' +
-      '<path d="M50 46 q-6 8 0 14 q6 -6 0 -14z" fill="#e8913f"/>' +
-      '<rect x="32" y="74" width="36" height="8" rx="3" fill="#6f6a60" ' + S + '/>',
-    back:
-      '<rect x="4" y="4" width="92" height="92" rx="14" fill="#8fae8b"/>' +
-      '<rect x="12" y="12" width="76" height="76" rx="10" fill="none" stroke="#fbf6ea" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>' +
-      '<path d="M50 74 V30 M50 44 q-14 -2 -16 -14 q12 0 16 10 M50 56 q14 -2 16 -14 q-12 0 -16 10" fill="none" stroke="#fbf6ea" stroke-width="4" stroke-linecap="round"/>',
-    ribbon:
-      '<path d="M38 52 l-10 40 l12 -8 l8 12 l4 -40z M62 52 l10 40 l-12 -8 l-8 12 l-4 -40z" fill="#c9625f" ' + S + '/>' +
-      petals(50, 40, 10, 16, 8, 10, '#e6a6aa') +
-      '<circle cx="50" cy="40" r="15" fill="#fbf6ea" ' + S + '/>',
-    rosette:
-      '<path d="M36 56 l-12 40 l14 -9 l9 13 l5 -42z M64 56 l12 40 l-14 -9 l-9 13 l-5 -42z" fill="#e4b95f" ' + S + '/>' +
-      petals(50, 42, 14, 22, 9, 12, '#e4b95f') +
-      petals(50, 42, 10, 13, 7, 9, '#e6a6aa') +
-      '<circle cx="50" cy="42" r="11" fill="#fbf6ea" ' + S + '/>' +
-      '<path d="M44 42 l4 4 l8 -9" fill="none" ' + S + '/>',
-    leafmark:
-      '<path d="M20 80 Q20 20 80 20 Q80 80 20 80Z" fill="#8fae8b" ' + S + '/><path d="M24 76 L70 30" ' + S + ' fill="none"/>'
+  // ---------- family frames ----------
+  function sprig(x, y, r, c) {
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')">' + line('M0 0 Q4 -4 9 -5', '#9db58c', 1.3) +
+      '<ellipse cx="4" cy="-5" rx="2.6" ry="1.3" fill="#b5c9a3" transform="rotate(-30 4 -5)"/><ellipse cx="8" cy="-2" rx="2.4" ry="1.2" fill="#b5c9a3" transform="rotate(20 8 -2)"/>' +
+      (c ? '<circle cx="10" cy="-6" r="2" fill="' + c + '"/>' : '') + '</g>';
+  }
+  function star(x, y, s) { return '<path d="M' + x + ' ' + (y - s) + ' L' + (x + s * 0.3) + ' ' + (y - s * 0.3) + ' L' + (x + s) + ' ' + y + ' L' + (x + s * 0.3) + ' ' + (y + s * 0.3) + ' L' + x + ' ' + (y + s) + ' L' + (x - s * 0.3) + ' ' + (y + s * 0.3) + ' L' + (x - s) + ' ' + y + ' L' + (x - s * 0.3) + ' ' + (y - s * 0.3) + 'Z" fill="#fff6cf" opacity=".9"/>'; }
+  function hex(x, y, s, c) {
+    var p = [];
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; p.push((x + Math.cos(a) * s).toFixed(1) + ' ' + (y + Math.sin(a) * s).toFixed(1)); }
+    return '<path d="M' + p.join(' L') + 'Z" fill="none" stroke="' + c + '" stroke-width="1.2" opacity=".55"/>';
+  }
+  function tuft(x, y, c) { return '<path d="M' + (x - 4) + ' ' + y + ' Q' + (x - 3) + ' ' + (y - 5) + ' ' + (x - 5) + ' ' + (y - 8) + ' Q' + (x - 1) + ' ' + (y - 5) + ' ' + x + ' ' + (y - 9) + ' Q' + (x + 1) + ' ' + (y - 5) + ' ' + (x + 5) + ' ' + (y - 7) + ' Q' + (x + 3) + ' ' + (y - 4) + ' ' + (x + 4) + ' ' + y + 'Z" fill="' + c + '"/>'; }
+  var GROUND = 'M2 79 Q26 72 50 76 Q74 80 98 73 V85 A13 13 0 0 1 85 98 H15 A13 13 0 0 1 2 85Z';
+  function frame(wash, ground, edge, deco) {
+    return '<rect x="2" y="2" width="96" height="96" rx="13" fill="' + wash + '"/>' +
+      '<path d="' + GROUND + '" fill="' + ground + '"/>' + (deco || '') +
+      line('M9 20 Q9 9 20 9 H58', '#fff', 2.2, ' stroke-opacity=".75"') +
+      '<rect x="2" y="2" width="96" height="96" rx="13" fill="none" stroke="' + edge + '" stroke-width="2.4"/>' +
+      '<rect x="6.5" y="6.5" width="87" height="87" rx="9.5" fill="none" stroke="' + edge + '" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="0.1 4.2" stroke-linecap="round"/>';
+  }
+  var FRAMES = {
+    flower: frame('#fcf0ee', '#e4edd6', '#e5b7ba', sprig(11, 16, 0, '#f2c4c6') + sprig(89, 16, 180, '#f6dd84') + tuft(14, 92, '#c9dbb4') + tuft(86, 91, '#c9dbb4')),
+    beehive: frame('#fdf4dc', '#ece2c4', '#e2c27a', hex(14, 15, 4.2, '#d9b25a') + hex(21, 19, 4.2, '#d9b25a') + hex(86, 15, 4.2, '#d9b25a') + hex(79, 19, 4.2, '#d9b25a')),
+    veggie: frame('#f8f1e3', '#d9bd98', '#d9b48a', line('M10 88 q8 -3 16 0 M38 92 q8 -3 16 0 M66 88 q9 -3 18 0', '#b99670', 1.6) + sprig(12, 17, 10) + sprig(88, 17, 170)),
+    birdbath: frame('#eef5f8', '#e2ecd8', '#a9cbe0', '<path d="M12 22 q0 -5 5 -5 q2 -4 7 -3 q4 -2 6 2 q4 0 4 4 q0 3 -3 3 h-16 q-3 0 -3 -1z" fill="#fff" opacity=".9"/>' + tuft(15, 92, '#c6d9b3') + tuft(84, 91, '#c6d9b3')),
+    hedgehog: frame('#f3f1e2', '#d8e4c3', '#c8b08f', tuft(12, 90, '#b9cfa0') + tuft(24, 93, '#c6d9ae') + tuft(88, 90, '#b9cfa0') + '<path d="M80 17 q5 -5 10 -2 q-3 5 -10 2z" fill="#e0ac4f" opacity=".8"/>'),
+    mushroom: frame('#f2eee4', '#d4dfc0', '#b9a58a', '<circle cx="14" cy="88" r="1.6" fill="#a9bf8f"/><circle cx="19" cy="92" r="1.2" fill="#a9bf8f"/><circle cx="84" cy="90" r="1.5" fill="#a9bf8f"/>' + sprig(12, 18, 20) + sprig(88, 18, 160)),
+    seasonal: frame('#fdf3e4', '#eadcbc', '#e2b65b', line('M8 30 Q14 22 12 12 M92 30 Q86 22 88 12', '#a9bf8f', 1.4) + '<circle cx="12" cy="12" r="2" fill="#e8a0a4"/><circle cx="88" cy="12" r="2" fill="#f2c14e"/>'),
+    lantern: frame('#e9e7f2', '#cfd8c3', '#b7b2d1', '<path d="M18 13 a7 7 0 1 0 8 10 a5.6 5.6 0 1 1 -8 -10z" fill="#fff4c8"/>' + star(84, 14, 2.6) + star(76, 24, 1.8) + star(90, 30, 1.6) + star(30, 30, 1.4))
   };
 
-  function bell(x, y) {
-    return '<path d="M' + x + ' ' + y + ' q-10 1 -10 15 l3.3 -3 l3.3 3 l3.4 -3 l3.4 3 l3.3 -3 l3.3 3 q0 -14 -10 -15z" fill="#86a3d6" ' + S + '/>';
+  // ---------- cards: parts + how they nest ----------
+  // tree nodes: 'part' (static layer) or { c: animation class, o: transform origin, k: [children] }
+  var CARDS = {};
+
+  CARDS.rose = { fam: 'flower', parts: {
+    stem: line('M50 94 C47 80 53 70 50 56', STEM, 4) +
+      leafShape('M49 80 C40 81 32 75 30 67 C39 66 46 71 49 80Z', LEAF, 'M48 79 Q40 75 33 69') +
+      leafShape('M51 70 C59 71 67 65 69 57 C60 56 53 61 51 70Z', LEAF2, 'M52 69 Q60 64 66 59') +
+      '<path d="M51.5 86 l4 -2.2 l-3.4 -1.6z" fill="' + STEM + '"/>',
+    head: '<path d="M27 40 C24 22 38 13 50 15 C62 13 76 22 73 40 C72 54 62 60 50 60 C38 60 28 54 27 40Z" fill="#e7a0a7" ' + S() + '/>' +
+      '<path d="M30 46 C34 56 44 59 50 59 C58 59 67 55 70 47 C62 52 40 53 30 46Z" fill="#b9606d" opacity=".3"/>' +
+      '<path d="M29 37 C30 50 39 57 50 57 C43 51 40 44 41 34Z" fill="#dc8d97" ' + S(1.8) + '/>' +
+      '<path d="M71 37 C70 50 61 57 50 57 C57 51 60 44 59 34Z" fill="#dc8d97" ' + S(1.8) + '/>' +
+      '<path d="M38 33 C38 24 44 20 50 20 C57 20 62 24 62 33 C60 41 55 44 50 44 C45 44 40 41 38 33Z" fill="#f2bfc3" ' + S(1.8) + '/>' +
+      line('M50 34 C46 34 44 31 45 28 C46 25 51 24 53 27 C55 30 53 33 50 33', '#b25d6b', 2) +
+      line('M41 30 C42 24 47 22 50 22', '#b25d6b', 1.5) +
+      '<ellipse cx="36" cy="25" rx="5" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-38 36 25)"/>' +
+      '<path d="M43 58 q7 5 14 0 q-7 -3 -14 0z" fill="#7fa86b" ' + S(1.6) + '/>'
+  }, tree: [{ c: 'a-sway', o: '50px 94px', k: ['stem', { c: 'a-bloom', o: '50px 38px', k: ['head'] }] }] };
+
+  var cupPetal = '<path d="M50 37 C41 31 40 17 50 12 C60 17 59 31 50 37Z" fill="#f5cf52" ' + S(1.9) + '/>' +
+    '<path d="M50 36 C46 31 46 24 50 20 C54 24 54 31 50 36Z" fill="#e3a72f" opacity=".4"/>' + hi('M46.5 18 Q45.5 23 47 28', 1.5, 0.75);
+  CARDS.buttercup = { fam: 'flower', parts: {
+    stem: line('M50 94 C53 80 47 66 50 50', STEM, 4) +
+      leafShape('M50 80 C58 80 66 74 68 66 C59 65 52 70 50 80Z', LEAF2, 'M51 79 Q59 74 65 68') +
+      leafShape('M49 88 C42 88 36 84 34 78 C41 77 46 81 49 88Z', LEAF, 'M48 87 Q41 83 36 79'),
+    head: rot(cupPetal, 5, 50, 38) +
+      '<circle cx="50" cy="38" r="7.6" fill="#e8903e" ' + S(1.9) + '/>' +
+      rot('<circle cx="50" cy="33.2" r="1.3" fill="#fbe08a"/>', 8, 50, 38) +
+      '<circle cx="48" cy="36" r="2" fill="#fff" opacity=".55"/>'
+  }, tree: [{ c: 'a-sway', o: '50px 94px', k: ['stem', { c: 'a-bloom', o: '50px 38px', k: ['head'] }] }] };
+
+  function bell(x, y, s) {
+    var d = 'M' + (x - 8 * s) + ' ' + (y + 20 * s) + ' C' + (x - 8 * s) + ' ' + (y + 10 * s) + ' ' + (x - 6 * s) + ' ' + (y + 5 * s) + ' ' + x + ' ' + (y + 5 * s) +
+      ' C' + (x + 6 * s) + ' ' + (y + 5 * s) + ' ' + (x + 8 * s) + ' ' + (y + 10 * s) + ' ' + (x + 8 * s) + ' ' + (y + 20 * s);
+    for (var i = 0; i < 6; i++) d += ' l' + (-16 * s / 6).toFixed(2) + ' ' + (i % 2 ? 2.4 * s : -2.4 * s).toFixed(2);
+    return line('M' + x + ' ' + y + ' q2 2.6 0 ' + (5 * s).toFixed(1), STEM, 2) +
+      '<path d="' + d + 'Z" fill="#8aa6dd" ' + S(1.8) + '/>' +
+      '<path d="M' + (x + 2 * s) + ' ' + (y + 7 * s) + ' C' + (x + 7 * s) + ' ' + (y + 9 * s) + ' ' + (x + 7.4 * s) + ' ' + (y + 15 * s) + ' ' + (x + 7.6 * s) + ' ' + (y + 19 * s) + ' L' + (x + 3 * s) + ' ' + (y + 19 * s) + 'Z" fill="#5f78b5" opacity=".3"/>' +
+      hi('M' + (x - 4.4 * s) + ' ' + (y + 10 * s) + ' Q' + (x - 5.4 * s) + ' ' + (y + 13 * s) + ' ' + (x - 4.8 * s) + ' ' + (y + 16 * s), 1.6, 0.7);
   }
+  CARDS.bluebell = { fam: 'flower', parts: {
+    leaves: leafShape('M30 94 C20 78 18 60 22 46 C28 62 32 78 30 94Z', LEAF, 'M29 90 Q23 72 23 52') +
+      leafShape('M32 94 C42 82 48 70 48 56 C40 66 34 80 32 94Z', LEAF2, 'M33 90 Q41 76 46 62'),
+    stem: line('M30 94 C26 62 40 30 72 18', STEM, 3.6),
+    bells: bell(68, 20, 1) + bell(53, 27, 1.05) + bell(40, 38, 1.1)
+  }, tree: ['leaves', { c: 'a-sway', o: '30px 94px', k: ['stem', { c: 'a-ring', o: '54px 26px', k: ['bells'] }] }] };
+
   function stalk(x1, y1, x2, y2) {
-    var out = '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" stroke="' + STEM + '" stroke-width="3.5" stroke-linecap="round"/>';
-    for (var k = 0; k < 5; k++) {
-      var t = k / 5, x = x2 + (x1 - x2) * t * 0.55, y = y2 + (y1 - y2) * t * 0.55;
-      out += '<ellipse cx="' + (x - 3.5) + '" cy="' + y + '" rx="3.6" ry="5" fill="#a98fc9" stroke="' + INK + '" stroke-width="1.8"/>';
-      out += '<ellipse cx="' + (x + 3.5) + '" cy="' + (y + 3) + '" rx="3.6" ry="5" fill="#b9a2d6" stroke="' + INK + '" stroke-width="1.8"/>';
+    var out = line('M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, STEM, 3);
+    for (var k = 0; k < 6; k++) {
+      var t = k / 6, x = x2 + (x1 - x2) * t * 0.55, y = y2 + (y1 - y2) * t * 0.55, s = 1 - t * 0.25;
+      out += '<ellipse cx="' + (x - 3.4 * s).toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (3.6 * s).toFixed(1) + '" ry="' + (5 * s).toFixed(1) + '" fill="#a28bd0" stroke="' + INK + '" stroke-width="1.5"/>';
+      out += '<ellipse cx="' + (x + 3.4 * s).toFixed(1) + '" cy="' + (y + 2.6).toFixed(1) + '" rx="' + (3.6 * s).toFixed(1) + '" ry="' + (5 * s).toFixed(1) + '" fill="#bba6e2" stroke="' + INK + '" stroke-width="1.5"/>';
+      out += '<ellipse cx="' + (x - 4.4 * s).toFixed(1) + '" cy="' + (y - 1.6).toFixed(1) + '" rx="1" ry="1.8" fill="#fff" opacity=".6"/>';
     }
     return out;
   }
-  function bee(x, y) {
-    return '<ellipse cx="' + (x - 3) + '" cy="' + (y - 7) + '" rx="5" ry="4" fill="#fff" ' + S + '/>' +
-      '<ellipse cx="' + x + '" cy="' + y + '" rx="8" ry="6" fill="#f2cd63" ' + S + '/>' +
-      '<path d="M' + (x - 2) + ' ' + (y - 5) + ' v10 M' + (x + 3) + ' ' + (y - 5) + ' v10" stroke="' + INK + '" stroke-width="2.4"/>';
+  CARDS.lavender = { fam: 'flower', parts: {
+    base: leafShape('M50 94 C40 88 32 80 30 72 C40 76 46 84 50 94Z', '#a7bc9c') + leafShape('M50 94 C60 88 68 80 70 72 C60 76 54 84 50 94Z', '#b3c6a8'),
+    plant: stalk(46, 92, 30, 24) + stalk(50, 92, 50, 13) + stalk(54, 92, 70, 24) + line('M42 86 q8 -5 16 0', '#7d9a6a', 2.4)
+  }, tree: ['base', { c: 'a-sway', o: '50px 92px', k: ['plant'] }] };
+
+  var BEE = '<path d="M71 18 C67 12 70 8 74 11 C76 13 75 17 73 19Z" fill="#fff" fill-opacity=".9" ' + S(1.4) + '/>' +
+    '<ellipse cx="76" cy="24" rx="7" ry="5.4" fill="#f2c94c" ' + S(1.6) + '/>' +
+    '<path d="M74 19 v10 M78 19 v10" stroke="' + INK + '" stroke-width="2"/><circle cx="83" cy="23" r="3" fill="' + INK + '"/>' +
+    '<circle cx="83.8" cy="22.2" r=".9" fill="#fff"/><path d="M69 24 l-3 .8" ' + S(1.4) + '/>';
+  CARDS.beehive = { fam: 'beehive', parts: {
+    hive: '<defs><clipPath id="clip-skep"><path d="M20 84 C19 60 28 31 50 25 C72 31 81 60 80 84Z"/></clipPath></defs>' +
+      '<path d="M16 84 H84 L80 91 H20Z" fill="#b98a5e" ' + S() + '/>' + line('M24 91 v4 M76 91 v4', INK, 2.4) +
+      '<path d="M20 84 C19 60 28 31 50 25 C72 31 81 60 80 84Z" fill="#eac065"/>' +
+      '<g clip-path="url(#clip-skep)"><ellipse cx="72" cy="62" rx="16" ry="30" fill="#c38d33" opacity=".35"/>' +
+      line('M14 36 Q50 41 86 36 M14 46 Q50 51 86 46 M14 56 Q50 61 86 56 M14 66 Q50 71 86 66 M14 76 Q50 81 86 76', '#c4963c', 2.2) + '</g>' +
+      '<path d="M20 84 C19 60 28 31 50 25 C72 31 81 60 80 84Z" fill="none" ' + S() + '/>' +
+      '<circle cx="50" cy="24" r="3.4" fill="#d7a94e" ' + S(1.8) + '/>' +
+      hi('M29 72 C29 54 35 40 45 33', 3, 0.5) +
+      '<path d="M42 84 V76 a8 8 0 0 1 16 0 V84Z" fill="#4d3b2f"/>' +
+      '<path d="M66 70 q2.4 6 0 9.4 a2.2 2.2 0 0 1 -3.4 -1 q0 -4 3.4 -8.4Z" fill="#f2a93b" ' + S(1.3) + '/>',
+    bee: BEE
+  }, tree: ['hive', { c: 'a-bee', o: '76px 24px', k: ['bee'] }] };
+
+  CARDS.veggie = { fam: 'veggie', parts: {
+    leaves: leafShape('M50 44 C43 32 33 28 28 17 C39 18 48 27 50 44Z', '#7fae5f', 'M49 40 Q40 28 31 20') +
+      leafShape('M50 44 C46 30 47 17 54 8 C58 19 55 31 50 44Z', '#8fbf6b', 'M50 40 Q51 24 54 12') +
+      leafShape('M50 44 C56 32 65 27 73 21 C71 31 61 39 50 44Z', '#7fae5f', 'M51 41 Q61 32 70 24'),
+    root: '<path d="M37 45 C37 40 63 40 63 45 C63 61 57 80 52 92 C50 95 48 94 47 91 C43 79 37 61 37 45Z" fill="#ec8d4a" ' + S() + '/>' +
+      '<path d="M56 44 C61 47 60 59 55 76 C53 84 51 90 50 92 C54 78 58 62 56 44Z" fill="#c4622b" opacity=".4"/>' +
+      line('M41 55 h6 M44 67 h6 M47 79 h4 M54 59 h5 M53 71 h4', '#b9612b', 1.8) +
+      hi('M42 49 C42 59 44 67 46 73', 2.4, 0.55),
+    soil: '<path d="M14 93 C18 81 34 79 50 81 C66 79 82 81 86 93Z" fill="#a47b55" ' + S() + '/>' +
+      '<circle cx="30" cy="88" r="1.6" fill="#7d5a3c"/><circle cx="62" cy="87" r="1.4" fill="#7d5a3c"/><circle cx="72" cy="90" r="1.2" fill="#7d5a3c"/>' +
+      hi('M22 86 Q30 82 40 82', 1.8, 0.35) +
+      leafShape('M76 82 C72 76 72 70 75 66 C78 71 79 76 76 82Z', '#8fbf6b') + leafShape('M77 82 C80 77 84 74 88 74 C86 79 82 82 77 82Z', '#7fae5f')
+  }, tree: [{ c: 'a-leaves', o: '50px 44px', k: ['leaves'] }, 'root', 'soil'] };
+
+  CARDS.birdbath = { fam: 'birdbath', parts: {
+    bath: '<path d="M31 93 C31 87 40 86 50 86 C60 86 69 87 69 93Z" fill="#cfc5b4" ' + S() + '/>' +
+      '<path d="M42 88 C44 76 45 66 44 58 H56 C55 66 56 76 58 88Z" fill="#dcd3c4" ' + S() + '/>' +
+      '<path d="M52 59 H56 C55 66 56 76 58 88 H54 C54 76 53 66 52 59Z" fill="#a39683" opacity=".4"/>' +
+      '<path d="M45 72 q3 -3 6 0 q-3 2 -6 0z" fill="#9cb78a"/>' +
+      '<path d="M14 46 H86 C84 56 70 62 50 62 C30 62 16 56 14 46Z" fill="#e6dfd1" ' + S() + '/>' +
+      '<path d="M22 54 C32 60 68 60 78 54 C70 61 30 61 22 54Z" fill="#a39683" opacity=".35"/>' +
+      '<ellipse cx="50" cy="46" rx="36" ry="5.2" fill="#efe9de" ' + S() + '/>' +
+      '<ellipse cx="50" cy="46.6" rx="31" ry="3.4" fill="#9cc6df"/>' + line('M33 45.6 h8 M58 47.2 h5', '#fff', 1.4),
+    ripple: '<ellipse cx="44" cy="46.6" rx="9" ry="1.6" fill="none" stroke="#fff" stroke-width="1.4"/>',
+    bird: '<path d="M64 38 l-8 -3 l2 6z" fill="#8f6a4f" ' + S(1.4) + '/>' +
+      '<ellipse cx="72" cy="37" rx="9" ry="7.2" fill="#b08463" ' + S(1.8) + '/>' +
+      '<path d="M76 32 C83 34 83 41 76 44 C72 42 72 35 76 32Z" fill="#e8895a"/>' +
+      '<circle cx="79" cy="29" r="5.6" fill="#b08463" ' + S(1.8) + '/>' +
+      '<path d="M84 28 l5.4 1.3 l-5.4 1.7z" fill="#e0a04a" ' + S(1.1) + '/>' +
+      '<circle cx="80.6" cy="27.8" r="1.3" fill="' + INK + '"/><circle cx="81" cy="27.3" r=".45" fill="#fff"/>' +
+      '<path d="M64 35 C68 31 75 33 75 38 C70 41 66 40 64 35Z" fill="#8f6a4f" ' + S(1.4) + '/>' +
+      line('M70 44 v2.6 M74 44 v2.6', INK, 1.4) + '<ellipse cx="69" cy="33" rx="2.6" ry="1.2" fill="#fff" opacity=".4"/>'
+  }, tree: ['bath', { c: 'a-ripple', o: '44px 46.6px', k: ['ripple'] }, { c: 'a-bird', o: '72px 46px', k: ['bird'] }] };
+
+  CARDS.hedgehog = { fam: 'hedgehog', parts: {
+    body: '<g transform="translate(-3 0)">' +
+      '<path d="M12 75 L14 62 L19 66 L20 54 L26 60 L29 46 L35 54 L39 40 L45 50 L50 36 L55 48 L61 38 L63 51 L70 44 L70 58 L76 56 L74 75Z" fill="#7d5a40" ' + S() + '/>' +
+      '<path d="M19 75 L21 65 L26 68 L28 58 L33 63 L36 51 L41 58 L46 47 L50 56 L56 46 L58 57 L64 51 L66 75Z" fill="#a07a58"/>' +
+      line('M30 52 l2 -3 M44 46 l2 -4 M56 44 l1.6 -3.4 M24 61 l2 -3', '#e8d3b6', 1.4, ' opacity=".7"') +
+      '<ellipse cx="30" cy="77" rx="5" ry="2.6" fill="#6b4c37"/><ellipse cx="60" cy="77" rx="5" ry="2.6" fill="#6b4c37"/>' +
+      '<path d="M64 75 C62 58 70 50 80 52 C88 54 93 61 94 66 C94 72 88 76 80 76Z" fill="#efd8b8" ' + S() + '/>' +
+      '<path d="M66 72 C70 76 80 77 88 74 C84 72 72 72 66 72Z" fill="#c9a77f" opacity=".4"/>' +
+      '<path d="M70 53 q1 -5 6 -4 q-1 4 -6 4z" fill="#d9b994" ' + S(1.4) + '/>' +
+      '<ellipse cx="83" cy="69" rx="3.6" ry="2.1" fill="#eea4a0" opacity=".65"/>' + '</g>',
+    eye: '<g transform="translate(-3 0)"><ellipse cx="80" cy="61" rx="2.2" ry="2.7" fill="' + INK + '"/><circle cx="80.8" cy="60.1" r=".85" fill="#fff"/></g>',
+    nose: '<g transform="translate(-3 0)"><circle cx="93.6" cy="66" r="3.2" fill="#4a3a30"/><circle cx="92.6" cy="64.9" r="1" fill="#fff" opacity=".6"/></g>',
+    leafy: '<path d="M16 88 q6 -6 13 -3 q-5 6 -13 3z" fill="#e0ac4f" ' + S(1.2) + '/>' + line('M16 88 l11 -2.6', '#b07a32', 1)
+  }, tree: [{ c: 'a-breathe', o: '50px 77px', k: ['body'] }, { c: 'a-eye', o: '77px 61px', k: ['eye'] }, { c: 'a-nose', o: '90px 66px', k: ['nose'] }, 'leafy'] };
+
+  CARDS.mushroom = { fam: 'mushroom', parts: {
+    big: '<path d="M30 87 C31 76 31 68 30 60 H46 C45 68 45 76 46 87Z" fill="#f5ecda" ' + S() + '/>' +
+      '<path d="M41 60 H46 C45 68 45 76 46 87 H42 C42 76 42 68 41 60Z" fill="#c9b897" opacity=".45"/>' +
+      '<path d="M16 60 Q38 69 60 60 Q38 65 16 60Z" fill="#e6d6bb" ' + S(1.6) + '/>' +
+      '<path d="M14 60 C12 40 26 28 38 28 C50 28 64 40 62 60 Q38 66 14 60Z" fill="#cf5f5c" ' + S() + '/>' +
+      '<path d="M48 31 C58 36 63 48 62 60 Q55 62 50 62 C56 52 54 40 48 31Z" fill="#9e3d3a" opacity=".3"/>' +
+      '<ellipse cx="27" cy="48" rx="4.4" ry="3.6" fill="#fbf6ea"/><ellipse cx="40" cy="38" rx="5" ry="3.6" fill="#fbf6ea"/>' +
+      '<ellipse cx="52" cy="50" rx="3.6" ry="3" fill="#fbf6ea"/><ellipse cx="34" cy="56" rx="2.6" ry="2" fill="#fbf6ea"/>' +
+      hi('M20 48 C22 39 28 33 35 31', 2.4, 0.55),
+    small: '<path d="M66 89 C67 83 67 79 66 75 H76 C75 79 75 83 76 89Z" fill="#f5ecda" ' + S() + '/>' +
+      '<path d="M58 75 C57 63 64 57 71 57 C78 57 85 63 84 75 Q71 79 58 75Z" fill="#dd8179" ' + S() + '/>' +
+      '<ellipse cx="66" cy="66" rx="2.4" ry="2" fill="#fbf6ea"/><ellipse cx="76" cy="68" rx="2.1" ry="1.7" fill="#fbf6ea"/>' +
+      hi('M62 70 C63 64 66 61 70 60', 1.8, 0.55),
+    moss: tuft(24, 90, '#9fbc86') + tuft(52, 91, '#8fae7a') + tuft(84, 91, '#9fbc86') +
+      '<circle cx="18" cy="84" r="1.4" fill="#f3c7cb"/><circle cx="56" cy="85" r="1.2" fill="#fbf6ea"/>'
+  }, tree: [{ c: 'a-bob', o: '38px 87px', k: ['big'] }, { c: 'a-bob2', o: '71px 89px', k: ['small'] }, 'moss'] };
+
+  var SEEDS = [[40, 54], [50, 51], [60, 54], [35, 64], [45, 62], [55, 63], [65, 64], [41, 74], [51, 73], [60, 74], [48, 83]];
+  CARDS.strawberry = { fam: 'seasonal', parts: {
+    plant: line('M50 36 C50 26 56 18 64 14', STEM, 3) +
+      leafShape('M64 16 C70 8 82 10 84 18 C76 22 68 22 64 16Z', LEAF, 'M65 16 Q74 14 82 17') +
+      leafShape('M64 16 C70 20 74 30 70 36 C64 32 62 24 64 16Z', LEAF2) +
+      rot('<ellipse cx="22" cy="20" rx="3.4" ry="4.2" fill="#fffdf7" ' + S(1.4) + '/>', 5, 22, 25) + '<circle cx="22" cy="25" r="2.6" fill="#f2cd63"/>' +
+      line('M26 30 Q36 34 44 40', STEM, 2),
+    berry: '<path d="M50 91 C30 81 22 61 30 49 C36 41 64 41 70 49 C78 61 70 81 50 91Z" fill="#dd5a63" ' + S() + '/>' +
+      '<path d="M62 47 C72 53 74 67 64 79 C58 85 54 88 50 90 C62 79 68 63 62 47Z" fill="#a33040" opacity=".35"/>' +
+      SEEDS.map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1.4" ry="2.2" fill="#fae6a8"/>'; }).join('') +
+      hi('M36 53 C34 59 35 65 38 69', 3, 0.6) +
+      '<path d="M50 45 l-14 -4 l9 -3 l-5 -9 l9 5 l1 -9 l4 9 l8 -5 l-3 9 l10 2 l-12 5z" fill="#7fae5f" ' + S(1.8) + '/>'
+  }, tree: [{ c: 'a-sway', o: '50px 92px', k: ['plant', 'berry'] }] };
+
+  var sunPetal = '<path d="M50 36 C46 28 46 17 50 11 C54 17 54 28 50 36Z" fill="#f5c84c" ' + S(1.6) + '/>' + hi('M49 15 Q48 20 49 25', 1.2, 0.6);
+  var sunBack = '<path d="M50 36 C45 28 45 16 50 9 C55 16 55 28 50 36Z" fill="#e3a334"/>';
+  var spiral = '';
+  for (var si = 0; si < 16; si++) { var ang = si * 2.4, rr = 2 + si * 0.55; spiral += '<circle cx="' + (50 + Math.cos(ang) * rr).toFixed(1) + '" cy="' + (36 + Math.sin(ang) * rr).toFixed(1) + '" r="1.05" fill="#c49562"/>'; }
+  CARDS.sunflower = { fam: 'seasonal', parts: {
+    stem: line('M50 96 C48 80 52 66 50 50', STEM, 4.4) +
+      leafShape('M50 76 C40 78 30 72 28 62 C38 60 46 66 50 76Z', LEAF, 'M49 75 Q39 70 31 64') +
+      leafShape('M51 66 C60 68 70 62 72 52 C62 51 54 56 51 66Z', LEAF2, 'M52 65 Q61 60 69 54'),
+    head: rot(sunBack, 12, 50, 36, 15) + rot(sunPetal, 12, 50, 36) +
+      '<circle cx="50" cy="36" r="13" fill="#6f4630" ' + S(1.9) + '/><circle cx="50" cy="36" r="9.6" fill="#8a593a"/>' + spiral +
+      hi('M42 30 Q45 26 50 25', 1.6, 0.4)
+  }, tree: [{ c: 'a-sway', o: '50px 96px', k: ['stem', { c: 'a-bloom', o: '50px 36px', k: ['head'] }] }] };
+
+  CARDS.pumpkin = { fam: 'seasonal', parts: {
+    gourd: '<ellipse cx="50" cy="90" rx="32" ry="3.4" fill="#5b4636" opacity=".12"/>' +
+      line('M58 27 C66 18 77 22 75 30 C73 36 67 32 71 28', STEM, 2.2) +
+      leafShape('M56 31 C64 35 74 33 81 41 C71 45 60 41 56 31Z', LEAF, 'M58 32 Q68 37 78 41') +
+      '<path d="M50 41 C28 37 15 51 17 67 C19 83 36 91 50 87Z" fill="#e2843f" ' + S() + '/>' +
+      '<path d="M50 41 C72 37 85 51 83 67 C81 83 64 91 50 87Z" fill="#e2843f" ' + S() + '/>' +
+      '<path d="M68 42 C80 48 84 60 82 70 C80 80 70 87 60 88 C72 80 76 60 68 42Z" fill="#b9602a" opacity=".35"/>' +
+      '<path d="M50 41 C40 41 36 55 37 67 C38 81 44 89 50 89 C56 89 62 81 63 67 C64 55 60 41 50 41Z" fill="#f09d55" ' + S() + '/>' +
+      hi('M44 51 C42 59 42 69 44 77', 2.6, 0.5) + hi('M24 58 C23 64 24 70 27 75', 2, 0.4) +
+      '<path d="M47 43 C46 35 50 29 56 25 L60 29 C55 33 53 37 54 43Z" fill="#7a5a3a" ' + S(1.8) + '/>'
+  }, tree: [{ c: 'a-rock', o: '50px 89px', k: ['gourd'] }] };
+
+  CARDS.lantern = { fam: 'lantern', parts: {
+    glow: '<circle cx="50" cy="56" r="34" fill="#f8d77e" opacity=".26"/><circle cx="50" cy="56" r="22" fill="#fbe3a0" opacity=".38"/>',
+    body: line('M50 4 V12', INK, 2.2) + '<circle cx="50" cy="15.5" r="3.8" fill="none" ' + S(2) + '/>' +
+      '<path d="M32 30 L50 18 L68 30Z" fill="#6c665c" ' + S() + '/>' +
+      '<rect x="34" y="34" width="32" height="40" rx="5" fill="#fbe7a6" ' + S() + '/>' +
+      '<rect x="38" y="37" width="24" height="34" rx="3" fill="#fff3c4"/>' +
+      '<rect x="46" y="62" width="8" height="10" rx="1.5" fill="#fbf6ea" ' + S(1.3) + '/>',
+    flame: '<path d="M50 45 C43.6 53 43.6 61 50 63.4 C56.4 61 56.4 53 50 45Z" fill="#f0973c"/>' +
+      '<path d="M50 51 C47 55.6 47 60.6 50 62 C53 60.6 53 55.6 50 51Z" fill="#ffe08a"/>',
+    front: line('M44 34 V74 M56 34 V74', '#6c665c', 2.2) +
+      '<rect x="30" y="29" width="40" height="5.2" rx="2" fill="#7d776c" ' + S(1.8) + '/>' +
+      '<path d="M30 74 H70 L66 82 H34Z" fill="#6c665c" ' + S() + '/>' +
+      line('M39.5 40 V54', '#fff', 2, ' stroke-opacity=".85"') + line('M60.5 42 V48', '#fff', 1.6, ' stroke-opacity=".6"')
+  }, tree: [{ c: 'a-glow', o: '50px 56px', k: ['glow'] }, 'body', { c: 'a-flame', o: '50px 63px', k: ['flame'] }, 'front'] };
+
+  var FAMILY = {};
+  Object.keys(CARDS).forEach(function (k) { FAMILY[k] = CARDS[k].fam; });
+
+  // ---------- other art (single symbols) ----------
+  var leafMotif = '<path d="M0 6 Q0 0 6 0 Q6 6 0 6Z" fill="#a7c4a3"/>';
+  var backPattern = '';
+  for (var by = 0; by < 5; by++) for (var bx = 0; bx < 5; bx++) {
+    if ((bx + by) % 2) continue;
+    backPattern += '<g transform="translate(' + (14 + bx * 17) + ' ' + (14 + by * 17) + ') rotate(' + (bx * 40 + by * 25) + ')">' + leafMotif + '</g>';
   }
-  function seeds() {
-    var pts = [[40, 52], [50, 50], [60, 52], [36, 64], [46, 62], [56, 63], [64, 64], [42, 74], [52, 74], [60, 74], [48, 84]];
-    return pts.map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1.5" ry="2.4" fill="#fbe8a6"/>'; }).join('');
+  var MISC = {
+    back: '<rect x="2" y="2" width="96" height="96" rx="13" fill="#8fae8b"/>' + backPattern +
+      '<rect x="8" y="8" width="84" height="84" rx="9" fill="none" stroke="#fbf6ea" stroke-width="2.4" stroke-dasharray="0.1 6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="50" r="19" fill="#fbf6ea" stroke="#6f8f6b" stroke-width="2"/>' +
+      line('M50 62 V40', '#6f8a4e', 3.4) +
+      '<path d="M50 48 C44 48 40 44 39 38 C45 38 49 42 50 48Z M50 54 C56 54 60 50 61 44 C55 44 51 48 50 54Z" fill="#8fb47c" stroke="#5f7f5c" stroke-width="1.6"/>' +
+      '<rect x="2" y="2" width="96" height="96" rx="13" fill="none" stroke="#6f8f6b" stroke-width="2.4"/>',
+    ribbon:
+      '<path d="M38 52 l-10 40 l12 -8 l8 12 l4 -40z M62 52 l10 40 l-12 -8 l-8 12 l-4 -40z" fill="#c9625f" ' + S() + '/>' +
+      '<path d="M40 60 l-6 26 l5 -3z" fill="#fff" opacity=".3"/>' +
+      rot('<ellipse cx="50" cy="24" rx="8" ry="10" fill="#e6a6aa" ' + S() + '/>', 10, 50, 40) +
+      '<circle cx="50" cy="40" r="15" fill="#fbf6ea" ' + S() + '/><circle cx="50" cy="40" r="10" fill="none" stroke="#e6a6aa" stroke-width="2" stroke-dasharray="1 3"/>',
+    rosette:
+      '<path d="M36 56 l-12 40 l14 -9 l9 13 l5 -42z M64 56 l12 40 l-14 -9 l-9 13 l-5 -42z" fill="#e4b95f" ' + S() + '/>' +
+      rot('<ellipse cx="50" cy="20" rx="9" ry="12" fill="#e4b95f" ' + S() + '/>', 14, 50, 42) +
+      rot('<ellipse cx="50" cy="29" rx="7" ry="9" fill="#e6a6aa" ' + S() + '/>', 10, 50, 42) +
+      '<circle cx="50" cy="42" r="11" fill="#fbf6ea" ' + S() + '/>' +
+      '<path d="M44 42 l4 4 l8 -9" fill="none" ' + S() + '/>',
+    leafmark:
+      '<path d="M20 80 Q20 20 80 20 Q80 80 20 80Z" fill="#8fae8b" ' + S() + '/><path d="M24 76 L70 30" ' + S() + ' fill="none"/>'
+  };
+
+  function treeHTML(id, nodes) {
+    return nodes.map(function (n) {
+      if (typeof n === 'string') return '<use href="#art-' + id + '-' + n + '"></use>';
+      return '<g class="' + n.c + '" style="transform-origin:' + n.o + '">' + treeHTML(id, n.k) + '</g>';
+    }).join('');
   }
 
   function inject() {
     if (document.getElementById('hedgerow-art')) return;
     var html = '<svg id="hedgerow-art" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>';
-    Object.keys(SYMBOLS).forEach(function (k) {
-      html += '<symbol id="art-' + k + '" viewBox="0 0 100 100">' + SYMBOLS[k] + '</symbol>';
+    Object.keys(FRAMES).forEach(function (f) { html += '<symbol id="art-frame-' + f + '" viewBox="0 0 100 100">' + FRAMES[f] + '</symbol>'; });
+    Object.keys(CARDS).forEach(function (k) {
+      Object.keys(CARDS[k].parts).forEach(function (p) {
+        html += '<symbol id="art-' + k + '-' + p + '" viewBox="0 0 100 100" overflow="visible">' + CARDS[k].parts[p] + '</symbol>';
+      });
     });
+    Object.keys(MISC).forEach(function (k) { html += '<symbol id="art-' + k + '" viewBox="0 0 100 100">' + MISC[k] + '</symbol>'; });
     html += '</defs></svg>';
     var div = document.createElement('div');
     div.innerHTML = html;
     document.body.insertBefore(div.firstChild, document.body.firstChild);
   }
 
-  function icon(id, cls) {
-    return '<svg class="art ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#art-' + id + '"></use></svg>';
+  // A card illustration (framed, with animatable layers) or another piece of art.
+  function icon(id, cls, opts) {
+    var c = CARDS[id];
+    if (!c) return '<svg class="art ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#art-' + id + '"></use></svg>';
+    var framed = !(opts && opts.frame === false);
+    return '<svg class="art ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      (framed ? '<use href="#art-frame-' + c.fam + '"></use>' : '') + treeHTML(id, c.tree) + '</svg>';
   }
 
   function esc(s) {
@@ -162,13 +323,14 @@ var HedgerowArt = (function () {
   // A full card: illustration, name and (optionally) its one-line rule.
   function cardHTML(card, opts) {
     opts = opts || {};
-    var R = HedgerowRules, info = R.cardInfo(card);
-    return '<div class="card t-' + card.type + (opts.cls ? ' ' + opts.cls : '') + '" data-id="' + card.id + '">' +
-      icon(R.artId(card)) +
+    var R = HedgerowRules, info = R.cardInfo(card), id = R.artId(card);
+    return '<div class="card t-' + card.type + (opts.cls ? ' ' + opts.cls : '') + '" data-id="' + card.id + '" data-f="' + (FAMILY[id] || '') + '">' +
+      icon(id) +
       '<div class="cname">' + esc(info.name) + '</div>' +
       (opts.rule ? '<div class="crule">' + esc(info.rule) + '</div>' : '') +
       '</div>';
   }
 
-  return { inject: inject, icon: icon, cardHTML: cardHTML, esc: esc, ids: Object.keys(SYMBOLS) };
+  return { inject: inject, icon: icon, cardHTML: cardHTML, esc: esc, family: function (id) { return FAMILY[id]; },
+           ids: Object.keys(CARDS).concat(Object.keys(MISC)), cardIds: Object.keys(CARDS) };
 })();

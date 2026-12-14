@@ -120,7 +120,7 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 .plot { position: relative; border-radius: 1.2vh; background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
 .plot.filled { background: #fff; border: 0.25vh solid var(--line); }
 .plot.lift { z-index: 3; }
-.pcard { position: absolute; inset: 6%; }
+.pcard { position: absolute; inset: 4%; }
 .pcard .face { position: absolute; inset: 0; }
 .pcard .back { opacity: 0; }
 .gstatus { text-align: center; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; white-space: nowrap; }

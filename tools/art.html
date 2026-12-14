@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hedgerow — art gallery (dev)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common.css">
+<style>
+  body { padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+  .big { width: 190px; text-align: center; font-family: Fredoka; }
+  .big .art { width: 190px; height: 190px; }
+  .tv { width: 92px; height: 92px; padding: 5px; background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+  .row.cards .card { width: 96px; font-size: 13px; }
+  h2 { font-family: Fredoka; margin: 6px 0; }
+</style></head>
+<body>
+<h2>Cards (large) — click to play idle</h2><div class="row" id="big"></div>
+<h2>TV plot size</h2><div class="row" id="tv"></div>
+<h2>Phone hand cards</h2><div class="row cards" id="cards"></div>
+<h2>Other</h2><div class="row" id="misc"></div>
+<script src="../rules.js"></script><script src="../art.js"></script>
+<script>
+  var A = HedgerowArt; A.inject();
+  var idle = /idle=1/.test(location.search);
+  A.cardIds.forEach(function (id) {
+    document.getElementById('big').insertAdjacentHTML('beforeend', '<div class="big"><div class="pcard' + (idle ? ' idle' : '') + '" data-f="' + A.family(id) + '">' + A.icon(id) + '</div>' + id + '</div>');
+    document.getElementById('tv').insertAdjacentHTML('beforeend', '<div class="tv">' + A.icon(id) + '</div>');
+  });
+  HedgerowRules.buildDeck().filter(function (c, i, a) { return a.findIndex(function (d) { return HedgerowRules.artId(d) === HedgerowRules.artId(c); }) === i; })
+    .forEach(function (c) { document.getElementById('cards').insertAdjacentHTML('beforeend', A.cardHTML(c)); });
+  ['back', 'ribbon', 'rosette', 'leafmark'].forEach(function (id) { document.getElementById('misc').insertAdjacentHTML('beforeend', '<div class="big">' + A.icon(id) + id + '</div>'); });
+  document.addEventListener('click', function (e) { var p = e.target.closest('.pcard'); if (p) { p.classList.remove('idle'); void p.offsetWidth; p.classList.add('idle'); } });
+</script></body></html>
