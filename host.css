@@ -16,6 +16,11 @@ body.season-0 { --accent: #c98a8f; --accent-deep: #a9666c; }
 body.season-1 { --accent: #d9a840; --accent-deep: #a87d22; }
 body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 
+/* Boards sit above the critter layer, so critters can never cover text or scores. */
+.tv, .howto, .game { position: relative; z-index: 2; }
+.foot, .net { z-index: 2; }
+.btn.fx { font-size: 2.4vh; padding: 1.3vh 2.2vh; }
+
 /* ---------- lobby ---------- */
 .tv { height: 86vh; padding: 5vh 5vw 0; display: flex; gap: 5vw; }
 .join { flex: 0 0 36vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

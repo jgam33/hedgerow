@@ -389,8 +389,8 @@
     $('lobby').classList.toggle('hidden', ph !== 'lobby');
     $('howto').classList.toggle('hidden', ph !== 'howto');
     $('game').classList.toggle('hidden', S.phase !== 'game');
-    if (ph === 'lobby') renderLobby();
-    else if (ph === 'howto') renderHowto();
+    if (ph === 'lobby') { renderLobby(); sceneOutsideGame(); }
+    else if (ph === 'howto') { renderHowto(); sceneOutsideGame(); }
     else renderGame();
     renderFooter();
   }
@@ -511,9 +511,11 @@
   }
   window.addEventListener('resize', sizeCells);
 
+  var SEASONAL_T = { strawberry: 1, sunflower: 1, pumpkin: 1 };
+  function family(card) { return SEASONAL_T[card.type] ? 'seasonal' : card.type; }
   function plotHTML(card, animate) {
     var front = '<div class="face front">' + A.icon(G.artId(card)) + '</div>';
-    return '<div class="pcard' + (animate ? ' arrive' : '') + '">' + (animate ? '<div class="face back">' + A.icon('back') + '</div>' : '') + front + '</div>';
+    return '<div class="pcard' + (animate ? ' arrive' : '') + '" data-f="' + family(card) + '" data-t="' + G.artId(card) + '">' + (animate ? '<div class="face back">' + A.icon('back') + '</div>' : '') + front + '</div>';
   }
 
   function seasonClass(s) {
@@ -555,6 +557,7 @@
     if (!gv || gv.key !== key) buildGardens();
     var ph = g.phase;
     seasonClass(g.season);
+    ambientScene(g);
 
     // Season pill + goal
     $('seasonPill').textContent = ph === 'final' ? 'Harvest Festival'
@@ -693,6 +696,35 @@
     }
   }
 
+  // Ambient life follows the game: season particles, a slow daylight shift,
+  // and quiet while reveals / tallies / the festival count-up play.
+  var ambSeen = { season: -1, phase: null, reveal: null };
+  function ambientScene(g) {
+    var ph = g.phase;
+    if (ambSeen.season !== g.season) {
+      if (ambSeen.season >= 0 && g.season !== ambSeen.season) HAmbient.sweep(g.season === 1 ? 'blossom' : g.season === 2 ? 'leaf' : 'petal');
+      ambSeen.season = g.season;
+      HAmbient.setSeason(g.season);
+    }
+    var steps = g.season * G.PICKS_PER_SEASON + Math.min(g.round, G.PICKS_PER_SEASON);
+    HAmbient.setDaylight(ph === 'final' ? 1 : steps / (G.SEASON_COUNT * G.PICKS_PER_SEASON));
+    var rid = g.reveal ? g.reveal.season + '-' + g.reveal.round : null;
+    if (ph === 'reveal' && ambSeen.reveal !== rid) { ambSeen.reveal = rid; HAmbient.setQuiet(true, revealDuration()); }
+    if (ph !== ambSeen.phase) {
+      if (ph === 'seasonEnd') HAmbient.setQuiet(true, 2600);
+      if (ph === 'final') HAmbient.setQuiet(true, 3200);
+      if (ph === 'picking') HAmbient.setQuiet(false);
+      ambSeen.phase = ph;
+    }
+    var win = ph === 'final' && g.final ? gv.gardens[g.final.winners[0]].root : null;
+    if (!!win !== !!ambSeen.win) { ambSeen.win = win; HAmbient.setFestival(!!win, win); }
+  }
+  function sceneOutsideGame() {
+    if (ambSeen.phase === 'outside') return;
+    ambSeen = { season: -1, phase: 'outside', reveal: null };
+    HAmbient.setQuiet(false); HAmbient.setFestival(false); HAmbient.setSeason(0); HAmbient.setDaylight(0.15);
+  }
+
   function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
   function listNames(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
@@ -724,22 +756,25 @@
     sb.classList.toggle('hidden', !secondary);
     if (secondary) sb.textContent = secondary;
     $('btnMute').classList.toggle('muted', HSound.isMuted());
+    $('btnFx').textContent = '✦ ' + HAmbient.label();
     refocus();
   }
 
   function visibleButtons() {
-    return [$('btnPrimary'), $('btnSecondary'), $('btnMute')].filter(function (b) { return !b.classList.contains('hidden'); });
+    return [$('btnPrimary'), $('btnSecondary'), $('btnFx'), $('btnMute')].filter(function (b) { return !b.classList.contains('hidden'); });
   }
   function refocus() {
     var vis = visibleButtons();
-    if (vis.indexOf(document.activeElement) >= 0 && document.activeElement !== $('btnMute')) return;
+    if (vis.indexOf(document.activeElement) >= 0 && document.activeElement !== $('btnMute') && document.activeElement !== $('btnFx')) return;
     if (!$('btnPrimary').classList.contains('hidden')) $('btnPrimary').focus();
-    else if (document.activeElement !== $('btnMute')) $('btnMute').focus();
+    else if (document.activeElement !== $('btnMute') && document.activeElement !== $('btnFx')) $('btnMute').focus();
   }
   function nudge(el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
 
   $('btnPrimary').addEventListener('click', function () { HSound.unlock(); HSound.startAmbient(); primaryAction(); });
   $('btnSecondary').addEventListener('click', function () { secondaryAction(); });
+  $('btnFx').addEventListener('click', function () { HAmbient.cycleMode(); renderFooter(); });
+  window.HAmbientChanged = renderFooter;
   $('btnMute').addEventListener('click', function () { HSound.unlock(); HSound.toggle(); HSound.startAmbient(); renderFooter(); });
 
   document.addEventListener('keydown', function (e) {
@@ -789,8 +824,9 @@
   }
 
   // Expose a tiny handle for dev-mode testing (read-only use).
-  window.HEDGEROW_HOST = { state: function () { return S; }, primary: primaryAction };
+  window.HEDGEROW_HOST = { state: function () { return S; }, primary: primaryAction, render: render };
 
+  HAmbient.init();
   render();
   openRoom();
 })();

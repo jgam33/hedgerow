@@ -1,0 +1,97 @@
+/* Hedgerow — ambient layers. Stacking: season bg (-1) < sky (0) < critters (1) < boards (2) < flourishes (3).
+   Only transform and opacity animate. */
+.amb-sky, .amb-back, .amb-top { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.amb-sky { z-index: 0; }
+.amb-back { z-index: 1; }
+.amb-top { z-index: 30; }
+
+.critter, .particle, .visitor, .sweep { position: absolute; left: 0; top: 0; will-change: transform; }
+.critter svg, .visitor svg, .particle svg, .sweep svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.critter { transition: opacity 500ms ease; }
+
+/* Wings: tiny CSS loops (period set per critter so nothing flaps in sync). */
+.c-bee .wing, .visitor .wing { transform-origin: 20px 12px; animation: buzz var(--flap, 110ms) linear infinite alternate; }
+@keyframes buzz { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+.c-fly .wl { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
+.c-fly .wr { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
+@keyframes flapL { from { transform: scaleX(1); } to { transform: scaleX(0.22); } }
+.c-dragon .wing { transform-origin: 26px 15px; animation: buzz var(--flap, 70ms) linear infinite alternate; }
+.c-snail .sbody { transform-origin: 40px 27px; animation: inch 2.6s ease-in-out infinite; }
+@keyframes inch { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.08); } }
+.visitor { width: 3.6vh; height: 2.7vh; }
+.c-ladybug { width: 2.3vh; height: 2.3vh; }
+.c-snail { width: 6.4vh; height: 3.8vh; }
+
+/* A bee settling on a flower card: drops in, sits buzzing, lifts off. */
+.visitor { z-index: 31; }
+.visitor .vb { width: 100%; height: 100%; animation: visit 6000ms ease-in-out both; }
+@keyframes visit {
+  0%   { opacity: 0; transform: translate(-60%, -160%) rotate(-12deg); }
+  14%  { opacity: 1; transform: translate(-8%, -30%) rotate(6deg); }
+  20%  { transform: translate(0, 0) rotate(0) scale(1.06, 0.92); }
+  24%  { transform: translate(0, 0) rotate(0) scale(1); }
+  45%  { transform: translate(-4%, 0) rotate(-4deg); }
+  66%  { transform: translate(2%, 0) rotate(3deg); }
+  84%  { opacity: 1; transform: translate(0, -10%) rotate(0); }
+  100% { opacity: 0; transform: translate(80%, -220%) rotate(14deg); }
+}
+
+/* Drifting particles: outer element falls/rises, inner one sways and spins. */
+.particle { top: 0; animation: fall var(--dur, 16s) linear infinite; opacity: 0.9; }
+.particle .pin { width: 100%; height: 100%; animation: sway var(--sway, 3.4s) ease-in-out infinite alternate; }
+@keyframes fall {
+  0%   { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  8%   { opacity: 0.9; }
+  92%  { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 0), 106vh, 0); opacity: 0; }
+}
+@keyframes sway { from { transform: translateX(-2.2vh) rotate(0deg); } to { transform: translateX(2.2vh) rotate(var(--rot, 120deg)); } }
+.p-pollen, .p-firefly { animation-name: rise; }
+@keyframes rise {
+  0%   { transform: translate3d(0, 100vh, 0); opacity: 0; }
+  15%  { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { transform: translate3d(var(--dx, 0), 20vh, 0); opacity: 0; }
+}
+.p-firefly .pin { animation: glow 2.6s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: 0.25; transform: scale(0.8); } to { opacity: 1; transform: scale(1.1); } }
+
+/* Scenery */
+.daylight { position: absolute; inset: 0; transition: opacity 8s ease; }
+.dl-morning { background: linear-gradient(180deg, rgba(214, 232, 240, 0.55), rgba(214, 232, 240, 0) 45%); }
+.dl-golden { opacity: 0; background: radial-gradient(ellipse at 85% 100%, rgba(246, 190, 110, 0.32), rgba(246, 190, 110, 0) 60%),
+                                     linear-gradient(180deg, rgba(250, 214, 160, 0.22), rgba(250, 214, 160, 0) 40%); }
+.ray { position: absolute; top: -20vh; width: 16vw; height: 140vh; transform-origin: 50% 0;
+       background: linear-gradient(90deg, rgba(255, 250, 230, 0), rgba(255, 250, 230, 0.55), rgba(255, 250, 230, 0));
+       animation: ray 14s ease-in-out infinite alternate; }
+.ray.r1 { left: 8vw; transform: rotate(-24deg); }
+.ray.r2 { left: 30vw; width: 10vw; transform: rotate(-26deg); animation-duration: 19s; animation-delay: -7s; }
+@keyframes ray { from { opacity: 0.15; } to { opacity: 0.6; } }
+.cloud { position: absolute; left: 0; height: auto; opacity: 0.9; }
+.cloud.drift { animation: cloud var(--dur, 140s) linear infinite; }
+@keyframes cloud { from { transform: translate3d(-25vw, 0, 0); } to { transform: translate3d(110vw, 0, 0); } }
+.grass { position: absolute; left: -3vw; right: -3vw; bottom: -0.5vh; transform-origin: 50% 100%; }
+.grass svg { display: block; width: 100%; height: 100%; }
+.gback { height: 8vh; }
+.gfront { height: 5.6vh; }
+.grass.sway { animation: grass var(--dur, 6s) ease-in-out infinite alternate; }
+.gfront.sway { animation-name: grassNear; }
+@keyframes grass { from { transform: translateX(-0.6vw) skewX(-3deg); } to { transform: translateX(0.6vw) skewX(3deg); } }
+@keyframes grassNear { from { transform: translateX(1.2vw) skewX(4deg); } to { transform: translateX(-1.2vw) skewX(-4deg); } }
+
+/* Season-change sweep (above everything for ~2.5 s). */
+.sweep { left: -6vw; animation: sweep 2400ms cubic-bezier(.4, .1, .5, 1) both; }
+@keyframes sweep {
+  0%   { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
+  10%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(115vw, var(--dy, 0), 0) rotate(var(--rot, 360deg)); opacity: 0; }
+}
+
+/* Quiet: reveals and tallies get the whole frame budget. Critters fade, loops pause. */
+.fx-quiet .amb-back .critter, .fx-quiet .amb-back .particle { opacity: 0 !important; }
+.fx-quiet .amb-back *, .fx-quiet .amb-sky * { animation-play-state: paused !important; }
+.fx-quiet .amb-back .particle { transition: opacity 300ms; }
+
+/* Lite: fewer things, nothing large moves. */
+.fx-lite .ray { display: none; }
