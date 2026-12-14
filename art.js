@@ -34,21 +34,24 @@ var HedgerowArt = (function () {
   function tuft(x, y, c) { return '<path d="M' + (x - 4) + ' ' + y + ' Q' + (x - 3) + ' ' + (y - 5) + ' ' + (x - 5) + ' ' + (y - 8) + ' Q' + (x - 1) + ' ' + (y - 5) + ' ' + x + ' ' + (y - 9) + ' Q' + (x + 1) + ' ' + (y - 5) + ' ' + (x + 5) + ' ' + (y - 7) + ' Q' + (x + 3) + ' ' + (y - 4) + ' ' + (x + 4) + ' ' + y + 'Z" fill="' + c + '"/>'; }
   var GROUND = 'M2 79 Q26 72 50 76 Q74 80 98 73 V85 A13 13 0 0 1 85 98 H15 A13 13 0 0 1 2 85Z';
   function frame(wash, ground, edge, deco) {
-    return '<rect x="2" y="2" width="96" height="96" rx="13" fill="' + wash + '"/>' +
+    // Baked drop shadow, a thick painted border in the family colour, an ink outline.
+    return '<rect x="3.5" y="5.5" width="95" height="94" rx="13" fill="#2e2015" opacity=".35"/>' +
+      '<rect x="2" y="2" width="95" height="94" rx="13" fill="' + wash + '"/>' +
       '<path d="' + GROUND + '" fill="' + ground + '"/>' + (deco || '') +
-      line('M9 20 Q9 9 20 9 H58', '#fff', 2.2, ' stroke-opacity=".75"') +
-      '<rect x="2" y="2" width="96" height="96" rx="13" fill="none" stroke="' + edge + '" stroke-width="2.4"/>' +
-      '<rect x="6.5" y="6.5" width="87" height="87" rx="9.5" fill="none" stroke="' + edge + '" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="0.1 4.2" stroke-linecap="round"/>';
+      line('M10 21 Q10 10 21 10 H58', '#fff', 2.4, ' stroke-opacity=".8"') +
+      '<rect x="4.2" y="4.2" width="90.6" height="89.6" rx="11" fill="none" stroke="' + edge + '" stroke-width="4.6"/>' +
+      '<rect x="8.4" y="8.4" width="82.2" height="81.2" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="0.1 4.2" stroke-linecap="round"/>' +
+      '<rect x="2" y="2" width="95" height="94" rx="13" fill="none" stroke="#4a3a2c" stroke-width="1.8"/>';
   }
   var FRAMES = {
-    flower: frame('#fcf0ee', '#e4edd6', '#e5b7ba', sprig(11, 16, 0, '#f2c4c6') + sprig(89, 16, 180, '#f6dd84') + tuft(14, 92, '#c9dbb4') + tuft(86, 91, '#c9dbb4')),
-    beehive: frame('#fdf4dc', '#ece2c4', '#e2c27a', hex(14, 15, 4.2, '#d9b25a') + hex(21, 19, 4.2, '#d9b25a') + hex(86, 15, 4.2, '#d9b25a') + hex(79, 19, 4.2, '#d9b25a')),
-    veggie: frame('#f8f1e3', '#d9bd98', '#d9b48a', line('M10 88 q8 -3 16 0 M38 92 q8 -3 16 0 M66 88 q9 -3 18 0', '#b99670', 1.6) + sprig(12, 17, 10) + sprig(88, 17, 170)),
-    birdbath: frame('#eef5f8', '#e2ecd8', '#a9cbe0', '<path d="M12 22 q0 -5 5 -5 q2 -4 7 -3 q4 -2 6 2 q4 0 4 4 q0 3 -3 3 h-16 q-3 0 -3 -1z" fill="#fff" opacity=".9"/>' + tuft(15, 92, '#c6d9b3') + tuft(84, 91, '#c6d9b3')),
-    hedgehog: frame('#f3f1e2', '#d8e4c3', '#c8b08f', tuft(12, 90, '#b9cfa0') + tuft(24, 93, '#c6d9ae') + tuft(88, 90, '#b9cfa0') + '<path d="M80 17 q5 -5 10 -2 q-3 5 -10 2z" fill="#e0ac4f" opacity=".8"/>'),
-    mushroom: frame('#f2eee4', '#d4dfc0', '#b9a58a', '<circle cx="14" cy="88" r="1.6" fill="#a9bf8f"/><circle cx="19" cy="92" r="1.2" fill="#a9bf8f"/><circle cx="84" cy="90" r="1.5" fill="#a9bf8f"/>' + sprig(12, 18, 20) + sprig(88, 18, 160)),
-    seasonal: frame('#fdf3e4', '#eadcbc', '#e2b65b', line('M8 30 Q14 22 12 12 M92 30 Q86 22 88 12', '#a9bf8f', 1.4) + '<circle cx="12" cy="12" r="2" fill="#e8a0a4"/><circle cx="88" cy="12" r="2" fill="#f2c14e"/>'),
-    lantern: frame('#e9e7f2', '#cfd8c3', '#b7b2d1', '<path d="M18 13 a7 7 0 1 0 8 10 a5.6 5.6 0 1 1 -8 -10z" fill="#fff4c8"/>' + star(84, 14, 2.6) + star(76, 24, 1.8) + star(90, 30, 1.6) + star(30, 30, 1.4))
+    flower: frame('#fbe0e3', '#cfe3b4', '#de8f9b', sprig(11, 16, 0, '#f2c4c6') + sprig(89, 16, 180, '#f6dd84') + tuft(14, 92, '#c9dbb4') + tuft(86, 91, '#c9dbb4')),
+    beehive: frame('#fdeab8', '#e8d39c', '#e2a536', hex(14, 15, 4.2, '#d9b25a') + hex(21, 19, 4.2, '#d9b25a') + hex(86, 15, 4.2, '#d9b25a') + hex(79, 19, 4.2, '#d9b25a')),
+    veggie: frame('#f7e6c6', '#c99f6e', '#c9874c', line('M10 88 q8 -3 16 0 M38 92 q8 -3 16 0 M66 88 q9 -3 18 0', '#b99670', 1.6) + sprig(12, 17, 10) + sprig(88, 17, 170)),
+    birdbath: frame('#d9ecf8', '#cce2bb', '#5fa2d1', '<path d="M12 22 q0 -5 5 -5 q2 -4 7 -3 q4 -2 6 2 q4 0 4 4 q0 3 -3 3 h-16 q-3 0 -3 -1z" fill="#fff" opacity=".9"/>' + tuft(15, 92, '#c6d9b3') + tuft(84, 91, '#c6d9b3')),
+    hedgehog: frame('#f1edcd', '#c3daa2', '#a57c52', tuft(12, 90, '#b9cfa0') + tuft(24, 93, '#c6d9ae') + tuft(88, 90, '#b9cfa0') + '<path d="M80 17 q5 -5 10 -2 q-3 5 -10 2z" fill="#e0ac4f" opacity=".8"/>'),
+    mushroom: frame('#efe4d0', '#c0d59f', '#b0533f', '<circle cx="14" cy="88" r="1.6" fill="#a9bf8f"/><circle cx="19" cy="92" r="1.2" fill="#a9bf8f"/><circle cx="84" cy="90" r="1.5" fill="#a9bf8f"/>' + sprig(12, 18, 20) + sprig(88, 18, 160)),
+    seasonal: frame('#fde3c0', '#e4c98f', '#e3902a', line('M8 30 Q14 22 12 12 M92 30 Q86 22 88 12', '#a9bf8f', 1.4) + '<circle cx="12" cy="12" r="2" fill="#e8a0a4"/><circle cx="88" cy="12" r="2" fill="#f2c14e"/>'),
+    lantern: frame('#dad5f0', '#bccdab', '#7f74c0', '<path d="M18 13 a7 7 0 1 0 8 10 a5.6 5.6 0 1 1 -8 -10z" fill="#fff4c8"/>' + star(84, 14, 2.6) + star(76, 24, 1.8) + star(90, 30, 1.6) + star(30, 30, 1.4))
   };
 
   // ---------- cards: parts + how they nest ----------

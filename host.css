@@ -108,25 +108,39 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 @keyframes bannerIn { from { opacity: 0; transform: translate(-50%, -2vh) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 .gardens { flex: 1; display: flex; justify-content: center; align-items: center; gap: 2.4vw; padding: 1vh 3vw 0; }
-.garden { background: var(--paper); border: 0.3vh solid var(--line); border-radius: 2.4vh; padding: 1.2vh 1.2vh 1vh;
-          box-shadow: var(--shadow); position: relative; transform-origin: 50% 40%; transition: transform 900ms cubic-bezier(.3,.7,.4,1); }
-.ghead { display: flex; align-items: center; gap: 0.8vh; margin: 0 0.4vh 1vh; height: 4.4vh; }
+/* Each garden is a wooden planter: plank frame, a painted name sign, a soil bed. */
+.garden { background: #a8774c repeating-linear-gradient(180deg, rgba(255, 230, 190, 0.14) 0 0.35vh, rgba(0, 0, 0, 0) 0.35vh 3.2vh, rgba(70, 40, 20, 0.28) 3.2vh 3.45vh);
+          border: 0.5vh solid #5b3a22; border-radius: 2.2vh; padding: 1.1vh 1.2vh 1vh;
+          box-shadow: 0 1.4vh 0 -0.2vh rgba(60, 36, 18, 0.55), 0 2.4vh 4vh rgba(40, 24, 10, 0.4), inset 0 0.4vh 0 rgba(255, 220, 170, 0.35); position: relative; transform-origin: 50% 40%; transition: transform 900ms cubic-bezier(.3,.7,.4,1); }
+.ghead { display: flex; align-items: center; gap: 0.8vh; margin: 0 0 1vh; height: 5vh; padding: 0 1.4vh; background: #fbf3e0;
+         border: 0.35vh solid #5b3a22; border-radius: 1.2vh; box-shadow: 0 0.4vh 0 rgba(60, 36, 18, 0.45); }
 .ghead .leaf { width: 2.4vh; height: 2.4vh; border-radius: 0 60% 0 60%; flex: 0 0 auto; }
-.ghead .gname { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ghead .gname { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3.3vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ghead .ribbons { display: flex; gap: 0.2vh; }
 .ghead .ribbons .art { width: 3.6vh; height: 3.6vh; }
-.ghead .gscore { margin-left: auto; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3.4vh; color: var(--accent-deep); }
-.grid { display: grid; grid-template-columns: repeat(4, var(--cell, 9vh)); grid-auto-rows: var(--cell, 9vh); gap: 0.6vh; }
-.plot { position: relative; border-radius: 1.2vh; background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
-.plot.filled { background: #fff; border: 0.25vh solid var(--line); }
+.ghead .gscore { margin-left: auto; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 3.8vh; color: var(--accent-deep); }
+.grid { display: grid; grid-template-columns: repeat(4, var(--cell, 9vh)); grid-auto-rows: var(--cell, 9vh); gap: 0.6vh; padding: 0.8vh;
+        border-radius: 1.4vh; background-color: #6a4630;
+        background-image: radial-gradient(circle at 20% 30%, rgba(40, 22, 12, 0.5) 0 0.25vh, transparent 0.3vh),
+                          radial-gradient(circle at 70% 60%, rgba(150, 105, 70, 0.6) 0 0.2vh, transparent 0.25vh),
+                          radial-gradient(circle at 45% 85%, rgba(40, 22, 12, 0.45) 0 0.2vh, transparent 0.25vh);
+        background-size: 3.1vh 2.7vh, 2.3vh 3.3vh, 4.1vh 3.7vh;
+        box-shadow: inset 0 0.6vh 1vh rgba(30, 16, 8, 0.6); }
+.plot { position: relative; border-radius: 1.2vh; background: radial-gradient(ellipse at 50% 60%, #7d5538 0%, #5e3e29 75%);
+        border: 0.25vh solid rgba(40, 22, 12, 0.5); }
+.plot::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 4%; height: 22%; opacity: 0.85;
+               background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 22'%3E%3Cpath d='M8 22 q2 -14 4 -18 q1 9 3 18 M14 22 q4 -10 8 -12 q-3 5 -3 12 M78 22 q2 -16 5 -20 q0 10 2 20 M84 22 q4 -9 9 -10 q-4 5 -5 10' fill='%2378a85a'/%3E%3Ccircle cx='46' cy='18' r='1.6' fill='%23a57c55'/%3E%3Ccircle cx='58' cy='20' r='1.2' fill='%23a57c55'/%3E%3C/svg%3E") no-repeat center bottom / 100% 100%; }
+.plot.filled { background: transparent; border-color: transparent; }
+.plot.filled::after { display: none; }
 .plot.lift { z-index: 3; }
-.plot.pending { background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
-.pcard { position: absolute; inset: 4%; }
+.plot.pending { background: radial-gradient(ellipse at 50% 60%, #7d5538 0%, #5e3e29 75%); border-color: rgba(40, 22, 12, 0.5); }
+.plot.pending::after { display: block; }
+.pcard { position: absolute; inset: 1%; }
 .pcard .face { position: absolute; inset: 0; }
 .pcard .back { opacity: 0; }
-.gstatus { text-align: center; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; white-space: nowrap; }
-.gstatus.ready { color: var(--sage-deep); font-weight: 700; }
-.gstatus.missing { color: var(--berry); font-weight: 700; }
+.gstatus { text-align: center; font-size: 2.7vh; font-weight: 600; color: #fbf3e0; margin-top: 0.8vh; height: 3.4vh; white-space: nowrap; text-shadow: 0 0.25vh 0 rgba(60, 30, 10, 0.6); }
+.gstatus.ready { color: #fff6c9; font-weight: 700; }
+.gstatus.missing { color: #ffd0c8; font-weight: 700; }
 .dotty { display: inline-block; animation: dot 1600ms ease-in-out infinite both; }
 @keyframes dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
 
@@ -236,3 +250,13 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 @keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1vh); } 75% { transform: translateX(1vh); } }
 .net { position: fixed; right: 2vw; top: 1.2vh; font-size: 1.8vh; color: var(--muted); }
 .roomtag { margin-right: 1.4vh; font-family: "Fredoka", sans-serif; }
+
+/* Shine sweep across a card as it lands; rarer cards keep a slow shimmer. */
+.pcard .front { overflow: hidden; border-radius: 13%; }
+.pcard .front::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 45%; opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 100%); transform: skewX(-12deg); }
+.pcard.arrive .front::after { animation: shine 900ms ease-out both; animation-delay: calc(var(--d, 0ms) + 760ms); }
+@keyframes shine { 0% { opacity: 1; transform: translateX(0) skewX(-12deg); } 100% { opacity: 1; transform: translateX(380%) skewX(-12deg); } }
+.fx-full .pcard[data-f="seasonal"]:not(.arrive) .front::after, .fx-full .pcard[data-f="lantern"]:not(.arrive) .front::after { animation: shimmer 7s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+@keyframes shimmer { 0%, 70% { opacity: 0; transform: translateX(0) skewX(-12deg); } 72% { opacity: 0.8; } 100% { opacity: 0; transform: translateX(380%) skewX(-12deg); } }
+.glint { position: absolute; width: 22%; height: 22%; pointer-events: none; opacity: 0; }
