@@ -74,7 +74,7 @@
   // =====================================================================
   // Networking (Phase 1, extended with game messages)
   // =====================================================================
-  function setNet(state, text) { $('netDot').className = 'status-dot ' + state; $('netText').textContent = text; }
+  function setNet(state, text) { if (!$('netDot')) return; $('netDot').className = 'status-dot ' + state; $('netText').textContent = text; }
 
   function openRoom() {
     if (peer) { try { peer.destroy(); } catch (e) {} }

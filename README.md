@@ -1,93 +1,96 @@
-# Hedgerow — Phase 1 networking proof-of-concept
+# Hedgerow
 
-The TV is the board and phones are the controllers. This phase only checks that the networking works on Fire TV. There is no game logic yet.
+A cozy card-drafting game for 2–4 players. The TV is the board and phones are the controllers. Over three seasons, everyone grows a 3×4 garden one card at a time. Picks are secret, and they're all revealed on the TV at once.
 
-| File | Runs on | What it does |
-|---|---|---|
-| `host.html` | TV (Silk on Fire TV) | Opens a PeerJS room and shows a 4-letter code, a QR code and the players in the lobby. Names bounce when players wave. |
-| `play.html` | Phone | Lets a player join by QR or code and enter a name. Has a big **Wave** button and a connection status line. |
-| `dev.html` | Desktop | Puts the TV and 2 phones on one page so you can test everything at once. |
-| `common.js` / `common.css` | both | Shared settings and styling. |
+Live: **https://jgam33.github.io/hedgerow/host.html** (open on the TV)
 
-There's no build step. Everything is plain HTML/CSS/JS. PeerJS, `qrcode-generator` and the Fredoka font load from CDNs.
+## How to play
 
-## How it works
+- **3 seasons** (Spring, Summer, Autumn), **4 picks** each. That fills all 12 plots.
+- At the start of each season, everyone is dealt 5 cards.
+- Each pick, choose 1 card and an empty plot on your phone, then **Lock In**. You can change your pick freely until you lock it. There are no timers.
+- When everyone has locked in, the TV reveals all picks at once. Then hands **pass left**. The last card of each season is discarded.
+- Each season shows one **Season Goal** on the TV, picked at random from 8. The best garden wins a ribbon: first prize, plus second prize with 3 or more players.
+- Highest total at the **Harvest Festival** wins. **Rematch** keeps the same players.
 
-- The TV registers as peer `hedgerow-poc-v1-<CODE>` on the free public PeerJS signaling server. Phones connect straight to it over a WebRTC data channel, so taps don't go through any server.
-- **Rejoin by name:** if a phone refreshes, it reconnects using the same name and gets its old seat back. Names are not case-sensitive. The phone keeps its name in `sessionStorage`, so after a refresh it rejoins on its own. If the tab is closed, typing the same name again also gets the seat back.
-- **Heartbeat:** each phone pings every 2 s. If the TV hears nothing for about 6.5 s, it greys that player out as "Reconnecting…" but keeps their seat. Phones also reconnect on their own when the TV stops answering or when the phone wakes up.
-- **2–4 players:** a 5th player gets "room full". The exception is when someone has gone quiet: then the newcomer takes the seat of the player who has been gone longest.
-- **TV refresh:** the TV reuses its room code, so phones reconnect without scanning again.
-- **Latency check:** the phone shows its live round-trip time ("Connected · 45 ms round trip") and how many waves the TV has received.
+| Card | Rule |
+|---|---|
+| Flowers (Rose, Buttercup, Bluebell, Lavender) | Sets of different flowers score 1 / 3 / 6 / 10 |
+| Beehive | +2 per flower next to it |
+| Veggie Patch | Veggies in a straight line (row or column) score 1 / 3 / 6 / 10 by length |
+| Birdbath | +3 if it's the only birdbath in its row |
+| Hedgehog | +4 on an edge plot with no beehive next to it |
+| Mushroom Ring | Copies the best card next to it (not flowers, veggies or other mushrooms) |
+| Strawberry / Sunflower / Pumpkin | +5 if planted in Spring / Summer / Autumn, +1 otherwise |
+| Lantern | +1 per card next to it |
 
-## Test locally (dev mode)
+"Next to" means up, down, left or right. Your phone shows what each empty plot would score for the card you've selected.
 
-WebRTC needs `http://localhost` or HTTPS. Opening the file directly (`file://`) won't work, so serve the folder:
+## Files
+
+| File | What it is |
+|---|---|
+| `host.html` / `host.js` / `host.css` | TV. Owns the room and the game (authoritative). |
+| `play.html` / `play.js` / `play.css` | Phone controller. Sends intents only: pick, undo, lock, host commands. |
+| `rules.js` | All game rules, scoring, goals, game flow and bots. Shared by the TV, phones, tests and simulator. |
+| `art.js` | Card illustrations as inline SVG symbols. |
+| `sound.js` | Soft Web Audio sound effects and the TV's ambient loop, with mute. |
+| `common.js` / `common.css` | Shared settings and styling. |
+| `dev.html` | Dev mode: the TV and 2 phones on one page. |
+| `tests/rules.test.js` | Scoring and rules unit tests. |
+| `tools/sim.js` | Headless bot playtest and balance report. |
+
+There's no build step. PeerJS, `qrcode-generator` and the fonts load from CDNs.
+
+## Controls
+
+- **TV remote:** OK presses the focused button: Start, Next, Skip, Next season, Harvest Festival or Rematch. D-pad left and right move between buttons. ♪ toggles sound.
+- **Host phone:** the first person to join is the host. Their phone also gets Start, Next/Skip, Next season and Rematch, so the remote is optional.
+- **Sound:** the TV plays a quiet ambient loop after the first button press. Phones play small effects. Each device has its own mute button.
+
+## Reliability
+
+- **TV refresh:** the game is saved in the TV browser's storage after every change. Refreshing the TV, or closing and reopening it within 12 hours, resumes the same game with the same room code.
+- **Fresh room:** open `host.html?new=1`.
+- **Phone refresh or drop:** the phone rejoins by name and gets back its hand, garden and pending pick.
+- **Missing player:** if a player disconnects during picks, the game waits for them. It never auto-plays for them. The TV shows who's missing and the room code to rejoin with.
+- **Late arrivals:** new names can't join mid-game. Existing players can rejoin with their name.
+
+## Testing
+
+Serve the folder locally. WebRTC needs `localhost` or HTTPS.
 
 ```powershell
 npx --yes http-server -p 8080 -c-1
 ```
 
-Then open **http://localhost:8080/dev.html**. You get a TV pane and two phone panes (Fern and Bramble) in the same room. Click **Wave** in a phone pane and watch the name bounce on the TV. Refresh a phone pane to test rejoining.
+- **Dev mode:** http://localhost:8080/dev.html shows the TV plus two phones (Fern and Bramble). The TV lobby in dev mode has **+ Random bot** and **+ Greedy bot** buttons. "TV + 2 bots + 1 phone" sets that up for you.
+- **Unit tests:** 114 tests cover every card rule, all 8 goals, ties and the game flow.
+  ```powershell
+  node tests/rules.test.js
+  ```
+- **Balance simulator:** plays 900 headless bot games and prints average scores per strategy, win rates, points per card type, and each strategy against three greedy bots. `--deck '{"veggie":12}'` tries other deck mixes.
+  ```powershell
+  node tools/sim.js 300
+  ```
 
-To use real tabs instead, click **Open as separate tabs instead**. You may need to allow pop-ups for localhost. You can also open these yourself:
+### Balance (latest run, `tools/last-balance-run.txt`)
 
-- `http://localhost:8080/host.html?room=TEST`
-- `http://localhost:8080/play.html?room=TEST&name=Fern`
-- `http://localhost:8080/play.html?room=TEST&name=Bramble`
-
-To test real phones against your laptop on the same Wi-Fi, you need HTTPS. The easiest way is to deploy to GitHub Pages (below).
+The deck has 60 cards: 16 flowers (4 of each colour), 11 Veggie Patches, 5 each of Beehive, Birdbath, Hedgehog and Lantern, 4 Mushroom Rings, and 3 each of Strawberry, Sunflower and Pumpkin. Across 900 bot games there were no errors or stalls. Against three greedy bots, each focused strategy wins 10–32% (a fair share is 25%) and ends within about 3 points of the table average. No strategy beats balanced play by more than about 1 point.
 
 ## Deploy to GitHub Pages
 
-1. Create a new **public** repository on GitHub, for example `hedgerow`.
-2. Push these files to the root of the `main` branch:
-   ```powershell
-   git init
-   ```
-   ```powershell
-   git add .
-   ```
-   ```powershell
-   git commit -m "Hedgerow phase 1 networking PoC"
-   ```
-   ```powershell
-   git branch -M main
-   ```
-   ```powershell
-   git remote add origin https://github.com/<you>/hedgerow.git
-   ```
-   ```powershell
-   git push -u origin main
-   ```
-3. On GitHub, go to **Settings → Pages**. Under **Build and deployment**, choose **Source: Deploy from a branch**, **Branch: `main`**, folder **`/ (root)`**, then click **Save**.
-4. Wait about a minute. The site goes live at `https://<you>.github.io/hedgerow/`. The pages are:
-   - TV: `https://<you>.github.io/hedgerow/host.html`
-   - Phones: they scan the QR code, which points to `…/play.html?room=CODE`
-   - Dev: `https://<you>.github.io/hedgerow/dev.html`
-
-GitHub Pages serves over HTTPS, which phones need for WebRTC.
+The site is already live from `main` / root of `jgam33/hedgerow`. To redeploy, push to `main`; GitHub Pages rebuilds in about a minute.
 
 ## Open and bookmark on Fire TV
 
-1. On the Fire TV home screen, open **Find → Search** and install **Amazon Silk Browser** if you don't have it.
-2. Open Silk and select the address bar. Type the host URL with the on-screen keyboard:
-   `<you>.github.io/hedgerow/host.html`
-   Tip: install the **Fire TV app** on your phone and use its keyboard to type, which is much faster.
-3. Once the page loads, press the remote's **Menu** button (☰) and choose **Add Bookmark**. You can also use the bookmark/star option in Silk's menu. Next time, open Silk, then **Bookmarks**, then **Hedgerow**.
-4. Some Silk versions let you pin a bookmark to the Fire TV home screen. Look for **Add to Home** in the bookmark's options.
-5. For full screen, open Silk's menu and turn on **Full Screen** if your version has it. The layout fits Silk's ~960×540 viewport with a 5% TV-safe margin.
-6. The **Start** button gets focus automatically. Press the remote's center/OK button to start. It only works once 2 or more phones are connected. Until then it gives a little shake.
-
-## Done-when check
-
-1. Open `host.html` on the Fire TV.
-2. Scan the QR code with two phones, enter a name on each and tap **Join**. Both names should appear on the TV.
-3. Tap **Wave** on each phone. That player's name should bounce on the TV within about 1 second. On Wi-Fi it's usually well under 200 ms. The round-trip time on each phone is a rough measure.
-4. Refresh one phone. It should rejoin the same seat without asking for its name again.
+1. Install **Amazon Silk Browser** from the Fire TV app store if you don't have it.
+2. Open Silk and go to `jgam33.github.io/hedgerow/host.html`. The Fire TV phone app's keyboard makes typing much easier.
+3. Press the remote's **Menu** (☰) button and choose **Add Bookmark**. Next time, open Silk, then Bookmarks, then Hedgerow.
+4. If your Silk version has **Full Screen** in its menu, turn it on. The layout fits Silk's ~960×540 viewport with a TV-safe margin.
 
 ## Troubleshooting
 
-- **"Room not found" on the phone:** the TV page isn't open, or it's still claiming its code. The phone keeps retrying by itself.
-- **Phones connect, but taps never arrive / it gets stuck on "Connecting…":** some networks block direct peer-to-peer traffic, such as guest Wi-Fi with client isolation or strict corporate networks. Put the TV and phones on the same normal home network. PeerJS's default setup includes a public TURN relay as a fallback, but that relay is best-effort.
-- **The public PeerJS server is down or slow:** you can self-host `peerjs-server` later and pass `{ host, port, path }` to `new Peer(...)` in both pages.
+- **"Room not found" on a phone:** the TV page isn't open yet. The phone keeps retrying by itself.
+- **Stuck on "Connecting…":** put the TV and phones on the same normal home Wi-Fi. Guest networks often block device-to-device traffic.
+- **Want to start over:** open `host.html?new=1` on the TV.
