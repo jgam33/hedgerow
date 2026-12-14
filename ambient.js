@@ -390,8 +390,9 @@ var HAmbient = (function () {
       var cards = document.querySelectorAll('.pcard[data-f]:not(.arrive):not(.idle)');
       if (!cards.length) return;
       var c = cards[Math.floor(Math.random() * cards.length)];
-      c.classList.add('idle'); idleActive++;
-      setTimeout(function () { c.classList.remove('idle'); idleActive = Math.max(0, idleActive - 1); }, IDLE_MS);
+      c.style.setProperty('--idur', (2.7 + Math.random() * 0.5).toFixed(2) + 's');
+      c.classList.add('idle'); if (Math.random() < 0.45) c.classList.add('v2'); idleActive++;
+      setTimeout(function () { c.classList.remove('idle', 'v2'); idleActive = Math.max(0, idleActive - 1); }, IDLE_MS);
     }, phone ? 1500 : tier === 'lite' ? 1100 : 620);
   }
 

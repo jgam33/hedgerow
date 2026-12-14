@@ -78,3 +78,52 @@ button { cursor: pointer; }
 .t-hedgehog::before { background: #b68b6a; }
 .t-mushroom::before, .t-strawberry::before { background: #c9625f; }
 .t-lantern::before { background: #f2cd63; }
+
+/* ---------- card idle animations ----------
+   A scheduler adds .idle to a few placed cards at a time (never all in sync).
+   Each moves one small SVG group with transform/opacity only. */
+.art g[class^="a-"] { transform-box: view-box; }
+.a-ripple { opacity: 0; }
+.idle .a-sway   { animation: aSway var(--idur, 3.2s) ease-in-out; }
+.idle.v2 .a-bloom { animation: aBloom var(--idur, 3.2s) ease-in-out; }
+.idle .a-ring   { animation: aRing var(--idur, 3.2s) ease-in-out; }
+.idle .a-bee    { animation: aBee var(--idur, 3.2s) ease-in-out; }
+.idle .a-leaves { animation: aLeaves var(--idur, 3.2s) ease-in-out; }
+.idle .a-bird   { animation: aBird var(--idur, 3.2s) ease-in-out; }
+.idle .a-ripple { animation: aRipple var(--idur, 3.2s) ease-out; }
+.idle .a-breathe { animation: aBreathe var(--idur, 3.2s) ease-in-out; }
+.idle .a-eye    { animation: aBlink var(--idur, 3.2s) linear; }
+.idle .a-nose   { animation: aSniff var(--idur, 3.2s) ease-in-out; }
+.idle .a-bob    { animation: aBob var(--idur, 3.2s) ease-in-out; }
+.idle .a-bob2   { animation: aBob var(--idur, 3.2s) ease-in-out 350ms; }
+.idle .a-rock   { animation: aRock var(--idur, 3.2s) ease-in-out; }
+.idle .a-glow   { animation: aGlow var(--idur, 3.2s) ease-in-out; }
+.idle .a-flame  { animation: aFlame var(--idur, 3.2s) ease-in-out; }
+@keyframes aSway   { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-5deg); } 52% { transform: rotate(4deg); } 78% { transform: rotate(-1.6deg); } }
+@keyframes aBloom  { 0%, 100% { transform: scale(1); } 34% { transform: scale(1.12); } 52% { transform: scale(0.96); } 70% { transform: scale(1.03); } }
+@keyframes aRing   { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(7deg); } 45% { transform: rotate(-6deg); } 68% { transform: rotate(3deg); } 85% { transform: rotate(-1deg); } }
+@keyframes aBee    { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+                     26% { transform: translate(-16px, 34px) scale(0.6); opacity: 1; }
+                     36%, 58% { transform: translate(-26px, 54px) scale(0.2); opacity: 0; }
+                     70% { transform: translate(-12px, 30px) scale(0.7); opacity: 1; }
+                     86% { transform: translate(3px, -4px) scale(1.05); } }
+@keyframes aLeaves { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(7deg); } 26% { transform: rotate(-6deg); } 40% { transform: rotate(4deg); } 56% { transform: rotate(-2deg); } 70% { transform: rotate(0); } }
+@keyframes aBird   { 0%, 24%, 100% { transform: translate(0, 0); }
+                     30% { transform: translate(-8px, -9px) rotate(-8deg); }
+                     38% { transform: translate(-16px, 3px) scale(1.06, 0.9); }
+                     46%, 52% { transform: translate(-16px, 4px) rotate(4deg); }
+                     58% { transform: translate(-16px, 2px) rotate(-6deg); }
+                     66% { transform: translate(-16px, 4px); }
+                     76% { transform: translate(-7px, -9px) rotate(6deg); }
+                     84% { transform: translate(0, 0) scale(1.05, 0.93); }
+                     90% { transform: translate(0, 0); } }
+@keyframes aRipple { 0%, 36% { opacity: 0; transform: scale(0.3); } 40% { opacity: 0.95; transform: scale(0.5); } 62% { opacity: 0; transform: scale(1.9); }
+                     63% { opacity: 0; transform: scale(0.3); } 66% { opacity: 0.8; transform: scale(0.5); } 88%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes aBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025, 0.975); } }
+@keyframes aBlink  { 0%, 18%, 25%, 60%, 67%, 100% { transform: scaleY(1); } 21.5%, 63.5% { transform: scaleY(0.1); } }
+@keyframes aSniff  { 0%, 34%, 70%, 100% { transform: translate(0, 0); } 40%, 52% { transform: translate(1.2px, -1px) scale(1.1); } 46%, 58% { transform: translate(0, 0.4px) scale(0.95); } }
+@keyframes aBob    { 0%, 100% { transform: translateY(0) scale(1); } 24% { transform: translateY(-5px) scale(0.97, 1.04); } 44% { transform: translateY(0) scale(1.06, 0.94); } 60% { transform: translateY(-1.5px) scale(0.99, 1.01); } 74% { transform: translateY(0); } }
+@keyframes aRock   { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-4deg); } 48% { transform: rotate(3.4deg); } 70% { transform: rotate(-1.4deg); } }
+@keyframes aGlow   { 0%, 100% { opacity: 1; transform: scale(1); } 18% { opacity: 0.55; transform: scale(0.96); } 36% { opacity: 1; transform: scale(1.06); } 55% { opacity: 0.7; } 72% { opacity: 1; transform: scale(1.03); } 86% { opacity: 0.8; } }
+@keyframes aFlame  { 0%, 100% { transform: scale(1, 1); } 15% { transform: scale(0.88, 1.12) translateX(0.6px); } 30% { transform: scale(1.06, 0.92); } 45% { transform: scale(0.94, 1.1) translateX(-0.6px); }
+                     60% { transform: scale(1.04, 0.95); } 78% { transform: scale(0.92, 1.08); } }

@@ -155,7 +155,7 @@ var HedgerowArt = (function () {
       '<path d="M22 54 C32 60 68 60 78 54 C70 61 30 61 22 54Z" fill="#a39683" opacity=".35"/>' +
       '<ellipse cx="50" cy="46" rx="36" ry="5.2" fill="#efe9de" ' + S() + '/>' +
       '<ellipse cx="50" cy="46.6" rx="31" ry="3.4" fill="#9cc6df"/>' + line('M33 45.6 h8 M58 47.2 h5', '#fff', 1.4),
-    ripple: '<ellipse cx="44" cy="46.6" rx="9" ry="1.6" fill="none" stroke="#fff" stroke-width="1.4"/>',
+    ripple: '<ellipse cx="56" cy="46.6" rx="9" ry="1.6" fill="none" stroke="#fff" stroke-width="1.4"/>',
     bird: '<path d="M64 38 l-8 -3 l2 6z" fill="#8f6a4f" ' + S(1.4) + '/>' +
       '<ellipse cx="72" cy="37" rx="9" ry="7.2" fill="#b08463" ' + S(1.8) + '/>' +
       '<path d="M76 32 C83 34 83 41 76 44 C72 42 72 35 76 32Z" fill="#e8895a"/>' +
@@ -164,7 +164,7 @@ var HedgerowArt = (function () {
       '<circle cx="80.6" cy="27.8" r="1.3" fill="' + INK + '"/><circle cx="81" cy="27.3" r=".45" fill="#fff"/>' +
       '<path d="M64 35 C68 31 75 33 75 38 C70 41 66 40 64 35Z" fill="#8f6a4f" ' + S(1.4) + '/>' +
       line('M70 44 v2.6 M74 44 v2.6', INK, 1.4) + '<ellipse cx="69" cy="33" rx="2.6" ry="1.2" fill="#fff" opacity=".4"/>'
-  }, tree: ['bath', { c: 'a-ripple', o: '44px 46.6px', k: ['ripple'] }, { c: 'a-bird', o: '72px 46px', k: ['bird'] }] };
+  }, tree: ['bath', { c: 'a-ripple', o: '56px 46.6px', k: ['ripple'] }, { c: 'a-bird', o: '72px 46px', k: ['bird'] }] };
 
   CARDS.hedgehog = { fam: 'hedgehog', parts: {
     body: '<g transform="translate(-3 0)">' +
