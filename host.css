@@ -73,8 +73,8 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
               border: 0.5vh solid var(--bark); padding: 1.5vh; display: grid; grid-template-columns: 1fr 1fr; gap: 1vh; align-content: end; }
 .pic .phone .mini { height: 9vh; border-radius: 1vh; background: var(--cream); border: 0.25vh solid var(--line); }
 .pic .phone .mini.sel { border-color: var(--sage-deep); transform: translateY(-1vh); }
-.pic .miniplot { position: absolute; right: 1vw; top: 6vh; display: grid; grid-template-columns: repeat(2, 6vh); gap: 0.8vh; }
-.pic .miniplot div { height: 6vh; border-radius: 1vh; background: var(--cream-deep); border: 0.25vh dashed #d9ccb0; }
+.pic .miniplot { position: absolute; right: 0; top: 9vh; display: grid; grid-template-columns: repeat(2, 8.5vh); gap: 1vh; }
+.pic .miniplot div { height: 8.5vh; padding: 0.6vh; border-radius: 1vh; background: var(--cream-deep); border: 0.25vh dashed #d9ccb0; }
 .pic .miniplot div.glow { background: #fff; border: 0.3vh solid var(--sage-deep); }
 .pic .arrow { position: absolute; font-size: 6vh; color: var(--sage-deep); font-family: "Fredoka", sans-serif; }
 .pic .hand { position: absolute; width: 9vw; height: 9vw; border-radius: 50%; background: var(--cream-deep); border: 0.4vh solid var(--line);

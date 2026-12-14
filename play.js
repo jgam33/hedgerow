@@ -256,6 +256,7 @@
   }
 
   // ---------- picking ----------
+  var shownCards = null;   // garden cards already drawn, so new ones get a little planting bounce
   function findInHand(id) { for (var i = 0; i < view.hand.length; i++) if (view.hand[i].id === id) return view.hand[i]; return null; }
 
   function renderPick() {
@@ -266,11 +267,13 @@
 
     var selCard = sel ? findInHand(sel) : null;
     var pick = view.pick, locked = view.locked;
-    var html = '';
+    var html = '', known = shownCards;
+    shownCards = {};
     for (var k = 0; k < G.PLOTS; k++) {
       var cell = view.garden[k], cls = 'plot', inner = '';
       if (cell) {
-        cls += ' filled';
+        cls += ' filled' + (known && !known[cell.card.id] ? ' new' : '');
+        shownCards[cell.card.id] = 1;
         inner = A.icon(G.artId(cell.card));
       } else if (pick && pick.plot === k) {
         var pc = findInHand(pick.cardId);
