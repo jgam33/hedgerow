@@ -296,3 +296,9 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 @keyframes aBreatheB { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 0.95); } }
 
 .hint:empty { background: none; padding: 0; }
+
+/* Lobby sits on painted panels so it reads over the garden scene. */
+.join, .lobby { background: rgba(251, 243, 224, 0.985); border: 0.5vh solid #5b3a22; border-radius: 3vh; padding: 3vh 2.5vw;
+                box-shadow: 0 1.2vh 0 -0.2vh rgba(60, 36, 18, 0.45), 0 2vh 4vh rgba(40, 24, 10, 0.3); }
+.tv { padding-bottom: 2vh; }
+.url { color: var(--bark); }

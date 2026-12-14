@@ -23,7 +23,7 @@ var HAmbient = (function () {
   var BIG = 1;   // critter scale: 1.8 on the TV (couch distance), 1 on phones
   var phone = false, back, top, sky, fore, critters = [], particles = [], season = 0, quiet = false, quietTimer = null;
   var running = false, lastT = 0, W = innerWidth, H = innerHeight, vh = H / 100;
-  var obstacleSel = '.garden, .slot.filled, .panel.on, .qr, .goal, .phonebox';
+  var obstacleSel = '.garden, .join, .lobby, .slot.filled, .panel.on, .qr, .goal, .phonebox, .brand, .seasonpill, .banner:not(.hidden)';
   var festivalOn = false, winnerEl = null;
   var idleTimer = null, idleActive = 0;
 
