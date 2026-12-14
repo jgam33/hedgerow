@@ -788,7 +788,8 @@
   function ambientScene(g) {
     var ph = g.phase;
     if (ambSeen.season !== g.season) {
-      if (ambSeen.season >= 0 && g.season !== ambSeen.season) HAmbient.sweep(g.season === 1 ? 'blossom' : g.season === 2 ? 'leaf' : 'petal');
+      if (ambSeen.season >= 0 && g.season !== ambSeen.season) { HAmbient.sweep(g.season === 1 ? 'blossom' : g.season === 2 ? 'leaf' : 'petal'); HSound.play('rustle'); }
+      HSound.setSeason(g.season);
       ambSeen.season = g.season;
       HAmbient.setSeason(g.season);
     }
@@ -803,7 +804,10 @@
       ambSeen.phase = ph;
     }
     var win = ph === 'final' && g.final ? gv.gardens[g.final.winners[0]].root : null;
-    if (!!win !== !!ambSeen.win) { ambSeen.win = win; HAmbient.setFestival(!!win, win); }
+    if (!!win !== !!ambSeen.win) {
+      ambSeen.win = win; HAmbient.setFestival(!!win, win);
+      if (win) setTimeout(function () { HSound.play('twinkle'); }, 1200);
+    }
   }
   function sceneOutsideGame() {
     if (ambSeen.phase === 'outside') return;
