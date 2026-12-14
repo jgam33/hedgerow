@@ -20,6 +20,7 @@ var HAmbient = (function () {
   var forced = (location.search.match(/[?&]fx=(full|lite)/) || [])[1];
   if (forced) mode = forced;
 
+  var BIG = 1;   // critter scale: 1.8 on the TV (couch distance), 1 on phones
   var phone = false, back, top, sky, fore, critters = [], particles = [], season = 0, quiet = false, quietTimer = null;
   var running = false, lastT = 0, W = innerWidth, H = innerHeight, vh = H / 100;
   var obstacleSel = '.garden, .slot.filled, .panel.on, .qr, .goal, .phonebox';
@@ -34,7 +35,7 @@ var HAmbient = (function () {
   }
 
   // ---------- critter drawings (tiny inline SVGs) ----------
-  var INK = '#5a4636';
+  var INK = '#3e2f24';
   var BEE = '<svg viewBox="0 0 40 30"><g class="wing"><ellipse cx="17" cy="8" rx="7" ry="5" fill="#fff" fill-opacity=".85" stroke="' + INK + '" stroke-width="1.4"/>' +
     '<ellipse cx="24" cy="7" rx="5.5" ry="4.2" fill="#fff" fill-opacity=".7" stroke="' + INK + '" stroke-width="1.4"/></g>' +
     '<ellipse cx="20" cy="18" rx="11" ry="8" fill="#f2c94c" stroke="' + INK + '" stroke-width="1.6"/>' +
@@ -67,6 +68,32 @@ var HAmbient = (function () {
     '<path d="M24 15 m0 -7 a7 7 0 1 1 -6.5 4.5 a4.6 4.6 0 1 1 5 -2.2 a2 2 0 1 1 1.5 1.7" fill="none" stroke="#8a5a3c" stroke-width="1.5" stroke-linecap="round"/>' +
     '<ellipse cx="20" cy="8" rx="3.4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-25 20 8)"/></svg>';
 
+  // Robin: body, orange breast, a wing group that flaps while flying.
+  var BIRD = '<svg viewBox="0 0 60 44"><path d="M8 24 L0 18 L2 28Z" fill="#7a5233" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="26" cy="26" rx="18" ry="12" fill="#9a6a44" stroke="' + INK + '" stroke-width="2"/>' +
+    '<path d="M30 18 C44 16 48 30 38 35 C33 37 28 33 30 18Z" fill="#ee7d3f" stroke="' + INK + '" stroke-width="1.8"/>' +
+    '<circle cx="42" cy="16" r="9" fill="#9a6a44" stroke="' + INK + '" stroke-width="2"/><path d="M50 15 L57 17 L50 19Z" fill="#f2c14e" stroke="' + INK + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<circle cx="45" cy="14" r="2.1" fill="' + INK + '"/><circle cx="45.7" cy="13.3" r=".7" fill="#fff"/>' +
+    '<path d="M24 38 v5 M30 38 v5" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<g class="bwing"><path d="M16 22 C20 6 34 4 36 14 C32 22 24 26 16 22Z" fill="#7a5233" stroke="' + INK + '" stroke-width="1.8"/>' +
+    '<path d="M22 16 q5 -4 10 -3 M20 20 q6 -3 12 -2" stroke="#5b3a22" stroke-width="1.2" fill="none"/></g></svg>';
+  var RABBIT = '<svg viewBox="0 0 60 70"><g class="ears"><ellipse cx="22" cy="16" rx="5.5" ry="16" fill="#cdb49a" stroke="' + INK + '" stroke-width="2" transform="rotate(-10 22 16)"/>' +
+    '<ellipse cx="22" cy="17" rx="2.6" ry="11" fill="#f2b8bd" transform="rotate(-10 22 17)"/>' +
+    '<ellipse cx="38" cy="16" rx="5.5" ry="16" fill="#cdb49a" stroke="' + INK + '" stroke-width="2" transform="rotate(12 38 16)"/>' +
+    '<ellipse cx="38" cy="17" rx="2.6" ry="11" fill="#f2b8bd" transform="rotate(12 38 17)"/></g>' +
+    '<ellipse cx="30" cy="58" rx="22" ry="16" fill="#cdb49a" stroke="' + INK + '" stroke-width="2"/>' +
+    '<circle cx="30" cy="38" r="15" fill="#d8c1a7" stroke="' + INK + '" stroke-width="2"/>' +
+    '<circle cx="24" cy="36" r="2.4" fill="' + INK + '"/><circle cx="36" cy="36" r="2.4" fill="' + INK + '"/><circle cx="24.8" cy="35.2" r=".8" fill="#fff"/><circle cx="36.8" cy="35.2" r=".8" fill="#fff"/>' +
+    '<path d="M28 42 h4 l-2 2.4Z" fill="#e58d95"/><path d="M30 44.4 q-3 3 -5 1 M30 44.4 q3 3 5 1" stroke="' + INK + '" stroke-width="1.3" fill="none"/>' +
+    '<circle cx="19" cy="42" r="3" fill="#f2b8bd" opacity=".6"/><circle cx="41" cy="42" r="3" fill="#f2b8bd" opacity=".6"/></svg>';
+  var FOX = '<svg viewBox="0 0 60 70"><g class="ears"><path d="M12 30 L14 6 L28 22Z" fill="#e07a3a" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M15 24 L16 12 L23 21Z" fill="' + INK + '" opacity=".7"/>' +
+    '<path d="M48 30 L46 6 L32 22Z" fill="#e07a3a" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M45 24 L44 12 L37 21Z" fill="' + INK + '" opacity=".7"/></g>' +
+    '<ellipse cx="30" cy="60" rx="21" ry="14" fill="#e07a3a" stroke="' + INK + '" stroke-width="2"/><path d="M22 52 q8 10 16 0 v14 h-16Z" fill="#fbf1e2"/>' +
+    '<path d="M10 30 C10 20 50 20 50 30 C50 40 38 50 30 50 C22 50 10 40 10 30Z" fill="#e8843e" stroke="' + INK + '" stroke-width="2"/>' +
+    '<path d="M12 33 C18 36 24 38 30 50 C36 38 42 36 48 33 C46 42 38 50 30 50 C22 50 14 42 12 33Z" fill="#fbf1e2"/>' +
+    '<circle cx="30" cy="48" r="2.6" fill="' + INK + '"/>' +
+    '<path d="M19 31 q3 -3 6 0 M35 31 q3 -3 6 0" stroke="' + INK + '" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+
   var PART = {
     petal: function () { var c = pick(['#f2c4c6', '#f7d9d4', '#eab0b6', '#fbe5e0']); return '<svg viewBox="0 0 20 20"><path d="M10 2 C16 6 16 14 10 18 C4 14 4 6 10 2Z" fill="' + c + '"/><path d="M10 4 C12 8 12 12 10 15" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none"/></svg>'; },
     pollen: function () { return '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4" fill="#f6dc7a"/><circle cx="10" cy="10" r="8" fill="#f6dc7a" opacity=".25"/></svg>'; },
@@ -78,10 +105,11 @@ var HAmbient = (function () {
   // ---------- quality tier ----------
   function budget() {
     var lite = tier === 'lite';
-    if (phone) return { bees: 0, flies: 1, parts: 3, idle: 2, rays: false, parallax: false, ladybug: false, snail: false, dragon: false };
+    if (phone) return { bees: 0, flies: 1, pairs: 0, parts: 3, idle: 2, rays: false, parallax: false, ladybug: false, snail: false, dragon: false, birds: 0, peek: 0, wind: 0 };
+    // Lite is roughly what Full was in Phase 3; Full spends the headroom.
     return lite
-      ? { bees: 1, flies: 1, parts: 4, idle: 3, rays: false, parallax: false, ladybug: false, snail: false, dragon: false }
-      : { bees: 2, flies: 2, parts: 6, idle: 4, rays: true, parallax: true, ladybug: true, snail: true, dragon: true };
+      ? { bees: 2, flies: 2, pairs: 0, parts: 6, idle: 4, rays: false, parallax: false, ladybug: true, snail: true, dragon: true, birds: 0, peek: 0, wind: 1 }
+      : { bees: 4, flies: 1, pairs: 2, parts: 10, idle: 6, rays: true, parallax: true, ladybug: true, snail: true, dragon: true, birds: 1, peek: 1, wind: 2 };
   }
   function applyTier(t) {
     tier = t;
@@ -140,7 +168,7 @@ var HAmbient = (function () {
     for (var i = 0; i < 30; i++) {
       var x = near ? near.x + rnd(-25, 25) * vh : rnd(0.02, 0.98) * W;
       var y = near ? near.y + rnd(-18, 18) * vh : rnd(0.1, 0.93) * H;
-      if (x < 0 || x > W || y < 4 * vh || y > H - 3 * vh) continue;
+      if (x < 0 || x > W || y < (phone ? 4 : 8) * vh || y > H - 3 * vh) continue;
       if (free(x, y)) return { x: x, y: y };
     }
     // Fall back to the side margins.
@@ -162,12 +190,13 @@ var HAmbient = (function () {
   function Flyer(kind) {
     this.kind = kind;
     var html = kind === 'bee' ? BEE : kind === 'dragon' ? DRAGON : butterflySVG(pick(FLY_PAL));
-    this.size = kind === 'bee' ? 4.6 : kind === 'dragon' ? 7 : 5.8;
+    this.size = (kind === 'bee' ? 4.6 : kind === 'dragon' ? 7 : 5.8) * BIG;
     this.el = el('critter c-' + kind, html);
     this.el.style.width = this.size + 'vh'; this.el.style.height = this.size * (kind === 'dragon' ? 0.5 : 0.8) + 'vh';
     this.el.style.setProperty('--flap', (kind === 'bee' ? rnd(90, 130) : kind === 'dragon' ? rnd(60, 80) : rnd(260, 380)) + 'ms');
     this.phase = rnd(0, 100);
-    this.speed = (kind === 'bee' ? rnd(9, 13) : kind === 'dragon' ? 26 : rnd(5, 7.5)) * vh;   // px per second
+    this.speed = (kind === 'bee' ? rnd(9, 13) : kind === 'dragon' ? 26 : rnd(5, 7.5)) * vh * (BIG > 1 ? 1.3 : 1);   // px per second
+    this.wx = 0;
     var start = offscreen();
     this.x = start.x; this.y = start.y; this.dir = 1; this.hidden = false;
     this.wait = kind === 'bee' ? rnd(0, 4) : rnd(1, 9);     // seconds before setting off (staggered)
@@ -205,12 +234,13 @@ var HAmbient = (function () {
     var p = this.pts, i = this.seg;
     var x = cr(p[i - 1].x, p[i].x, p[i + 1].x, p[i + 2].x, this.t);
     var y = cr(p[i - 1].y, p[i].y, p[i + 1].y, p[i + 2].y, this.t);
-    var wob = this.kind === 'bee' ? Math.sin(now / 160 + this.phase) * 0.6 * vh : Math.sin(now / 420 + this.phase) * 1.6 * vh;
+    var wob = this.kind === 'bee' ? Math.sin(now / 160 + this.phase) * 1.2 * vh : Math.sin(now / 420 + this.phase) * 3 * vh;
     var dx = x - this.x;
     if (Math.abs(dx) > 0.4) this.dir = dx < 0 ? -1 : 1;
     this.x = x; this.y = y;
-    var tilt = this.kind === 'bee' ? Math.max(-12, Math.min(12, dx * 3)) : Math.sin(now / 600 + this.phase) * 8;
-    this.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + wob).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(1) + 'deg) scaleX(' + this.dir + ')';
+    this.wx = (this.wx + wind * dt * 14 * vh) * (1 - dt * 0.6);   // gusts push critters sideways
+    var tilt = this.kind === 'bee' ? Math.max(-16, Math.min(16, dx * 3)) : Math.sin(now / 600 + this.phase) * 14;
+    this.el.style.transform = 'translate3d(' + (x + this.wx).toFixed(1) + 'px,' + (y + wob).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(1) + 'deg) scaleX(' + this.dir + ')';
   };
   Flyer.prototype.arrive = function () {
     var end = this.pts[this.pts.length - 1];
@@ -257,7 +287,7 @@ var HAmbient = (function () {
     var r = plot.getBoundingClientRect();
     if (!r.width) { done(); return; }
     var v = el('visitor', '<div class="vb">' + BEE + '</div>', top);
-    var s = Math.max(2.4 * vh, r.width * 0.3);
+    var s = Math.max(2.4 * vh, r.width * (BIG > 1 ? 0.48 : 0.3));
     v.style.width = s + 'px'; v.style.height = s * 0.75 + 'px';
     v.style.transform = 'translate3d(' + (r.right - s * 0.95).toFixed(1) + 'px,' + (r.top - s * 0.05).toFixed(1) + 'px,0)';
     setTimeout(function () { if (v.parentNode) v.parentNode.removeChild(v); done(); }, 6000);
@@ -268,12 +298,14 @@ var HAmbient = (function () {
     this.kind = kind; this.wait = rnd(8, 30); this.active = false;
     this.el = el('critter c-' + kind, kind === 'snail' ? SNAIL : LADY, kind === 'ladybug' ? top : back);
     this.el.style.opacity = '0';
+    if (BIG > 1) { this.el.style.width = (kind === 'snail' ? 10.5 : 3.6) + 'vh'; this.el.style.height = (kind === 'snail' ? 6.3 : 3.6) + 'vh'; }
   }
   Crawler.prototype.start = function () {
     if (this.kind === 'snail') {
       var ltr = Math.random() < 0.5;
-      this.a = { x: ltr ? -6 * vh : W + 2 * vh, y: H - 3.4 * vh }; this.b = { x: ltr ? W + 2 * vh : -6 * vh, y: H - 3.4 * vh };
-      this.speed = 0.9 * vh; this.flip = ltr ? 1 : -1; this.rot = 0;
+      var sy = H - (BIG > 1 ? 7.5 : 3.4) * vh;
+      this.a = { x: ltr ? -11 * vh : W + 2 * vh, y: sy }; this.b = { x: ltr ? W + 2 * vh : -11 * vh, y: sy };
+      this.speed = 1.2 * vh; this.flip = ltr ? 1 : -1; this.rot = 0;
     } else {
       var gs = document.querySelectorAll('.garden');
       if (!gs.length) { this.wait = 20; return; }
@@ -298,18 +330,142 @@ var HAmbient = (function () {
   };
   Crawler.prototype.remove = Flyer.prototype.remove;
 
+  // Butterfly pairs: a second butterfly circles and chases its partner.
+  function Chaser(leader) {
+    this.kind = 'fly'; this.leader = leader;
+    this.size = 5 * BIG;
+    this.el = el('critter c-fly', butterflySVG(pick(FLY_PAL)));
+    this.el.style.width = this.size + 'vh'; this.el.style.height = this.size * 0.8 + 'vh';
+    this.el.style.setProperty('--flap', rnd(220, 300) + 'ms');
+    this.x = leader.x; this.y = leader.y; this.a = rnd(0, 6); this.dir = 1; this.wx = 0;
+  }
+  Chaser.prototype.step = function (dt, now) {
+    var L = this.leader;
+    this.el.style.opacity = L.el.style.opacity;
+    if (L.wait > 0) { this.x = L.x; this.y = L.y; return; }
+    this.a += dt * 2.4;
+    var tx = L.x - L.dir * 4.5 * vh + Math.cos(this.a) * 4 * vh, ty = L.y + Math.sin(this.a * 1.4) * 3.5 * vh;
+    var k = Math.min(1, dt * 2.2), nx = this.x + (tx - this.x) * k, ny = this.y + (ty - this.y) * k;
+    if (Math.abs(nx - this.x) > 0.3) this.dir = nx < this.x ? -1 : 1;
+    this.x = nx; this.y = ny;
+    this.el.style.transform = 'translate3d(' + (nx + L.wx).toFixed(1) + 'px,' + ny.toFixed(1) + 'px,0) rotate(' + (Math.sin(now / 500 + this.a) * 14).toFixed(1) + 'deg) scaleX(' + this.dir + ')';
+  };
+  Chaser.prototype.remove = Flyer.prototype.remove;
+
+  // A robin that flies across the sky and sometimes perches on the fence for a while.
+  function Bird() {
+    this.kind = 'bird'; this.wait = rnd(5, 14); this.state = 'off'; this.size = 7.5;
+    this.el = el('critter c-bird', BIRD); this.el.style.opacity = '0';
+    this.w = 7.5 * vh; this.el.style.width = '7.5vh'; this.el.style.height = (7.5 * 44 / 60) + 'vh';
+  }
+  Bird.prototype.perchSpot = function () {
+    var fy = H * 0.315;
+    for (var i = 0; i < 25; i++) { var x = rnd(0.04, 0.92) * W; if (free(x, fy - 2 * vh) && free(x + this.w, fy - 2 * vh)) return { x: x, y: fy - this.w * 44 / 60 + 0.6 * vh }; }
+    return null;
+  };
+  Bird.prototype.fly = function (from, to, dur) {
+    this.f = { a: from, b: to, t: 0, dur: dur, arc: rnd(4, 10) * vh };
+    this.dir = to.x < from.x ? -1 : 1; this.el.classList.add('flying'); this.el.classList.remove('perched');
+  };
+  Bird.prototype.step = function (dt, now) {
+    if (this.state === 'off') {
+      this.wait -= dt; if (this.wait > 0) return;
+      var ltr = Math.random() < 0.5, y = rnd(0.05, 0.2) * H, from = { x: ltr ? -this.w * 1.5 : W + this.w * 0.5, y: y };
+      var spot = Math.random() < 0.6 ? this.perchSpot() : null;
+      this.perch = spot; this.ltr = ltr;
+      this.fly(from, spot || { x: ltr ? W + this.w : -this.w * 1.6, y: rnd(0.04, 0.2) * H }, spot ? rnd(3.5, 5) : rnd(6, 9));
+      this.state = 'fly'; this.el.style.opacity = '1';
+    }
+    if (this.state === 'perch') {
+      this.hold -= dt;
+      if (this.hold <= 0 || festivalOn) { this.fly({ x: this.x, y: this.y }, { x: this.ltr ? W + this.w : -this.w * 1.6, y: rnd(0.02, 0.15) * H }, rnd(3.5, 5)); this.state = 'leave'; }
+      return;
+    }
+    var f = this.f; f.t = Math.min(1, f.t + dt / f.dur);
+    var e = this.state === 'fly' && this.perch ? 1 - Math.pow(1 - f.t, 2) : f.t;
+    this.x = f.a.x + (f.b.x - f.a.x) * e; this.y = f.a.y + (f.b.y - f.a.y) * e - Math.sin(e * Math.PI) * f.arc + Math.sin(now / 180) * 0.5 * vh * (1 - e * (this.perch && this.state === 'fly' ? 1 : 0));
+    this.el.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) scaleX(' + this.dir + ')';
+    if (f.t >= 1) {
+      if (this.state === 'fly' && this.perch) { this.state = 'perch'; this.hold = rnd(5, 11); this.el.classList.remove('flying'); this.el.classList.add('perched'); this.y = f.b.y;
+        this.el.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) scaleX(' + this.dir + ')'; }
+      else { this.state = 'off'; this.el.style.opacity = '0'; this.wait = rnd(14, 30); }
+    }
+  };
+  Bird.prototype.remove = Flyer.prototype.remove;
+
+  // Now and then a rabbit (or, more rarely, a fox) pops up out of the hedge, looks round and ducks back.
+  function Peeker() { this.kind = 'peek'; this.wait = rnd(14, 30); this.box = null; }
+  Peeker.prototype.step = function (dt) {
+    this.wait -= dt; if (this.wait > 0 || festivalOn) return;
+    this.wait = rnd(40, 75);
+    var y = H * 0.83, x = null;
+    for (var i = 0; i < 25; i++) { var cx = rnd(0.12, 0.85) * W; if (free(cx, y - 4 * vh) && free(cx + 9 * vh, y - 4 * vh)) { x = cx; break; } }
+    if (x == null) return;
+    var fox = Math.random() < 0.3, box = el('peek' + (fox ? ' fox' : ''), '<div class="pin">' + (fox ? FOX : RABBIT) + '</div>');
+    box.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + (y - 9.5 * vh).toFixed(0) + 'px,0)';
+    box.firstChild.style.setProperty('--hop', (Math.random() < 0.5 ? -1 : 1) * rnd(2, 4) + 'vh');
+    this.box = box;
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 8200);
+  };
+  Peeker.prototype.remove = function () { if (this.box && this.box.parentNode) this.box.parentNode.removeChild(this.box); };
+
+  // ---------- wind gusts: ripple grass, sway every card, blow particles and critters ----------
+  var wind = 0, windWait = rnd(18, 30), windyTimer = null;
+  function gust() {
+    if (quiet || phone) return;
+    var b = budget();
+    wind = 1;
+    document.documentElement.classList.add('windy');
+    clearTimeout(windyTimer);
+    windyTimer = setTimeout(function () { document.documentElement.classList.remove('windy'); }, 2800);
+    sweep(season === 2 ? 'leaf' : season === 0 ? 'blossom' : 'petal', b.wind > 1 ? 7 : 4, true);
+    if (window.HAmbientGust) window.HAmbientGust();
+  }
+
+  // ---------- cards react: flowers lean toward a passing critter, the hedgehog looks round ----------
+  var reactAt = 0, reactCards = [], reactCardsAt = 0;
+  function react(now) {
+    if (now - reactAt < 300) return;
+    reactAt = now;
+    if (now - reactCardsAt > 1600) {
+      reactCardsAt = now; reactCards = [];
+      var els = document.querySelectorAll('.pcard[data-f="flower"]:not(.arrive), .pcard[data-f="hedgehog"]:not(.arrive)');
+      for (var i = 0; i < els.length; i++) { var rc = els[i].getBoundingClientRect(); reactCards.push({ el: els[i], x: rc.left + rc.width / 2, y: rc.top + rc.height / 2, w: rc.width, hog: els[i].dataset.f === 'hedgehog' }); }
+    }
+    var vis = top.querySelectorAll('.visitor'), pts = [];
+    critters.forEach(function (c) { if (c.x != null && c.size && c.el && c.el.style.opacity !== '0') pts.push({ x: c.x + c.size * vh / 2, y: c.y + c.size * vh * 0.4 }); });
+    for (var v = 0; v < vis.length; v++) { var vr = vis[v].getBoundingClientRect(); pts.push({ x: vr.left + vr.width / 2, y: vr.top + vr.height / 2 }); }
+    reactCards.forEach(function (c) {
+      var best = null, bd = c.w * 1.7;
+      pts.forEach(function (p) { var d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = p; } });
+      var side = best ? (best.x < c.x ? 'l' : 'r') : '';
+      if (c.side === side) return;
+      c.side = side;
+      c.el.classList.remove('lean-l', 'lean-r', 'look-l', 'look-r');
+      if (side) c.el.classList.add((c.hog ? 'look-' : 'lean-') + side);
+    });
+  }
+
   // ---------- particles (pure CSS loops, re-randomised each cycle) ----------
-  function partKind() { return season === 0 ? 'petal' : season === 1 ? (Math.random() < 0.5 ? 'firefly' : 'pollen') : 'leaf'; }
+  function partKind() {
+    if (!phone && lastDay > 0.72 && Math.random() < 0.6) return 'firefly';     // dusk: fireflies in every season
+    return season === 0 ? 'petal' : season === 1 ? (Math.random() < 0.5 ? 'firefly' : 'pollen') : 'leaf';
+  }
   function makeParticle(i) {
     var k = partKind();
     var p = el('particle p-' + k, PART[k]());
     randomizeParticle(p, k, true);
-    p.addEventListener('animationiteration', function (e) { if (e.target === p) randomizeParticle(p, p.dataset.k, false); });
+    p.addEventListener('animationiteration', function (e) {
+      if (e.target !== p) return;
+      var nk = partKind();
+      if (nk !== p.dataset.k) { p.innerHTML = PART[nk](); p.className = 'particle p-' + nk; }
+      randomizeParticle(p, nk, false);
+    });
     return p;
   }
   function randomizeParticle(p, k, first) {
     p.dataset.k = k;
-    var s = (k === 'firefly' ? rnd(2.2, 3.4) : k === 'pollen' ? rnd(1.4, 2.2) : rnd(2.6, 3.8)) * vh;
+    var s = (k === 'firefly' ? rnd(2.2, 3.4) : k === 'pollen' ? rnd(1.4, 2.2) : rnd(2.6, 3.8)) * vh * (BIG > 1 ? 1.45 : 1);
     p.style.width = s + 'px'; p.style.height = s + 'px';
     p.style.left = rnd(0, 100) + 'vw';
     var dur = k === 'leaf' ? rnd(11, 17) : k === 'petal' ? rnd(14, 22) : rnd(16, 26);
@@ -359,6 +515,9 @@ var HAmbient = (function () {
     var b = budget(), i;
     for (i = 0; i < b.bees; i++) critters.push(new Flyer('bee'));
     for (i = 0; i < b.flies; i++) critters.push(new Flyer('fly'));
+    for (i = 0; i < b.pairs; i++) { var lead = new Flyer('fly'); critters.push(lead, new Chaser(lead)); }
+    for (i = 0; i < b.birds; i++) critters.push(new Bird());
+    for (i = 0; i < b.peek; i++) critters.push(new Peeker());
     if (b.dragon && season === 1) critters.push(new Flyer('dragon'));
     if (b.ladybug) critters.push(new Crawler('ladybug'));
     if (b.snail) critters.push(new Crawler('snail'));
@@ -374,7 +533,11 @@ var HAmbient = (function () {
     lastT = t;
     monitor(t);
     if (quiet) return;
+    wind = Math.max(0, wind - dt * 0.45);
+    var b = budget();
+    if (b.wind) { windWait -= dt; if (windWait <= 0) { windWait = b.wind > 1 ? rnd(22, 40) : rnd(40, 70); gust(); } }
     for (var i = 0; i < critters.length; i++) critters[i].step(dt, t);
+    if (!phone && tier === 'full') react(t);
   }
 
   // ---------- card idle animations (budgeted, never in sync) ----------
@@ -457,9 +620,9 @@ var HAmbient = (function () {
   }
 
   // One-off sweep across the whole screen when the season turns (blossoms / leaves).
-  function sweep(kind, n) {
+  function sweep(kind, n, soft) {
     if (!top) return;
-    if (tier !== 'lite') {
+    if (tier !== 'lite' && !soft) {
       var g = el('gust g-' + kind, '', top);
       setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 2600);
     }
@@ -482,6 +645,7 @@ var HAmbient = (function () {
   function init(opts) {
     opts = opts || {};
     phone = !!opts.phone;
+    BIG = phone ? 1 : 1.8;
     if (opts.obstacles) obstacleSel = opts.obstacles;
     sky = document.createElement('div'); sky.className = 'amb-sky'; sky.setAttribute('aria-hidden', 'true');
     back = document.createElement('div'); back.className = 'amb-back'; back.setAttribute('aria-hidden', 'true');
@@ -501,7 +665,7 @@ var HAmbient = (function () {
   return {
     init: init, setSeason: setSeason, setDaylight: setDaylight, setQuiet: setQuiet, setFestival: setFestival,
     sweep: sweep, cycleMode: cycleMode, label: label, setMode: setMode,
-    stats: function () { return { mode: mode, tier: tier, measured: measured, critters: critters.length, particles: particles.length, idle: idleActive, quiet: quiet }; },
+    gust: gust, wake: function () { critters.forEach(function (c) { if (c.kind === 'peek' || c.kind === 'bird') c.wait = 0; }); }, stats: function () { return { mode: mode, tier: tier, measured: measured, critters: critters.length, particles: particles.length, idle: idleActive, quiet: quiet }; },
     topLayer: function () { return top; }, budget: budget
   };
 })();
