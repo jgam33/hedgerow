@@ -6,11 +6,16 @@ var R = require('../rules.js');
 
 var GAMES = +(process.argv[2] || 300);
 var SEED = +(process.argv[3] || 1);
+// Optional deck override for tuning experiments, e.g. --deck '{"veggie":10}'
+var DECK = null;
+var di = process.argv.indexOf('--deck');
+if (process.argv.indexOf('--veggie-columns') > 0) R.OPTS.veggieColumns = true;
+if (di > 0) { DECK = Object.assign({}, R.DECK_COUNTS, JSON.parse(process.argv[di + 1])); }
 var STRATS = ['random', 'greedy', 'flowers', 'veggies', 'critters', 'seasonal'];
 
 function playGame(strategies, seed) {
   var players = strategies.map(function (s, i) { return { key: 'p' + i, name: s, bot: s }; });
-  var state = R.newGame(players, seed);
+  var state = R.newGame(players, seed, DECK);
   var rng = R.mulberry32(seed ^ 0x9e3779b9);
   var steps = 0;
   while (state.phase !== 'final') {
@@ -100,4 +105,22 @@ var sd = Math.sqrt(greedyScores.reduce(function (a, b) { return a + (b - avg) * 
 console.log('\nGreedy final score: avg ' + avg.toFixed(1) + ', spread (sd) ' + sd.toFixed(1) +
   ', min ' + Math.min.apply(null, greedyScores) + ', max ' + Math.max.apply(null, greedyScores));
 
+// 3) Head-to-head: one focused bot vs three greedy bots. Fair share = 25%.
+console.log('\nOne strategy vs 3 greedy (4p, ' + GREEDY_GAMES + ' games each): win rate (fair 25%), avg score vs table');
+['random', 'flowers', 'veggies', 'critters', 'seasonal'].forEach(function (strat) {
+  var wins = 0, mine = 0, others = 0;
+  for (var q = 0; q < GREEDY_GAMES; q++) {
+    var seat = q % 4, strats = ['greedy', 'greedy', 'greedy', 'greedy'];
+    strats[seat] = strat;
+    try {
+      var st = playGame(strats, SEED * 31337 + q * 7 + seat);
+      totalGames++;
+      if (st.final.winners.indexOf(seat) >= 0) wins += 1 / st.final.winners.length;
+      mine += st.final.totals[seat];
+      others += (st.final.totals.reduce(function (a, b) { return a + b; }, 0) - st.final.totals[seat]) / 3;
+    } catch (e) { errors++; console.log('ERROR', e.message); }
+  }
+  console.log(pad(strat, 11) + lpad((100 * wins / GREEDY_GAMES).toFixed(0) + '%', 6) + '   ' + (mine / GREEDY_GAMES).toFixed(1) + ' vs ' + (others / GREEDY_GAMES).toFixed(1));
+});
+console.log('\nTotal games: ' + totalGames + ', errors/stalls: ' + errors);
 if (errors) process.exit(1);

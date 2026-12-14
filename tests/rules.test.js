@@ -56,8 +56,11 @@ eq(byType(['V V . .', '. . . .', '. . . .'], 'veggie'), 3, 'line of 2 = 3');
 eq(byType(['V V V .', '. . . .', '. . . .'], 'veggie'), 6, 'line of 3 = 6');
 eq(byType(['V V V V', '. . . .', '. . . .'], 'veggie'), 10, 'line of 4 = 10');
 eq(byType(['V . V V', '. . . .', '. . . .'], 'veggie'), 4, 'gap splits line: 1 + 3');
-eq(byType(['V . . .', 'V . . .', 'V . . .'], 'veggie'), 3, 'vertical veggies are separate lines (1+1+1)');
-eq(byType(['V V . .', 'V V . .', '. . . .'], 'veggie'), 6, 'two rows of 2 = 3 + 3');
+eq(byType(['V . . .', 'V . . .', 'V . . .'], 'veggie'), 6, 'column of 3 = 6');
+eq(byType(['V . . .', 'V . . .', '. . . .'], 'veggie'), 3, 'column of 2 = 3 (no extra row singles)');
+eq(byType(['V V V .', 'V . . .', '. . . .'], 'veggie'), 6 + 3, 'L shape: row of 3 (6) + column of 2 (3)');
+eq(byType(['V . V .', '. . . .', '. . V .'], 'veggie'), 3, 'three separate singles = 1+1+1');
+eq(byType(['V V . .', 'V V . .', '. . . .'], 'veggie'), 12, 'square: two rows of 2 + two columns of 2 = 12');
 
 // ---------- birdbath ----------
 eq(byType(['W . . .', '. . . .', '. . . .'], 'birdbath'), 3, 'lone birdbath = 3');
@@ -124,7 +127,8 @@ eq(aw('flowerBorder', [['R Y U .', '. . . .', '. . . .'], ['R Y U .', '. . . .',
 eq(aw('tidyEdges', [['V V V V', 'V . . V', 'V V V V'], ['V . . .', '. . . .', '. . . .'], ['V V . .', '. . . .', '. . . .']]), [4, 0, 1], 'tidy edges: fewest empty edges wins, 2nd gets 1');
 eq(aw('busyBees', [['R H Y .', '. U . .', '. . . .'], ['R . H .', '. . . .', '. . . .']]), [5, 0], 'busy bees counts flowers next to a hive');
 eq(aw('villageShow', [['R H V W', '. . . .', '. . . .'], ['R Y U L', '. . . .', '. . . .']]), [5, 0], 'village show: kinds of card (4 vs 1)');
-eq(aw('kitchenGarden', [['V V V .', '. . . .', '. . . .'], ['V . . .', 'V . . .', '. . . .']]), [4, 0], 'kitchen garden: longest row');
+eq(aw('kitchenGarden', [['V V V .', '. . . .', '. . . .'], ['V . . .', '. . . .', 'V . . .']]), [4, 0], 'kitchen garden: longest line');
+eq(aw('kitchenGarden', [['V . . .', 'V . . .', 'V . . .'], ['V V . .', '. . . .', '. . . .']]), [4, 0], 'kitchen garden counts columns');
 eq(aw('wildlifeHaven', [['G W . .', '. . . .', '. . . .'], ['G . . .', '. . . .', '. . . .'], ['. . . .', '. . . .', '. . . .']]), [4, 2, 0], 'wildlife haven 3p');
 eq(aw('cornerCharm', [['V . . V', '. . . .', 'V . . .'], ['V . . .', '. . . .', '. . . .']]), [4, 0], 'corner charm');
 eq(aw('harvestBasket', [['S F . .', '. . . .', '. . . .'], ['P . . .', '. . . .', '. . . .']]), [4, 0], 'harvest basket');

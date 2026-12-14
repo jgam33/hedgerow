@@ -27,8 +27,8 @@
     },
     beehive: { name: 'Beehive', rule: '+2 per flower next to it',
       long: 'Scores 2 points for each flower directly next to it (up, down, left or right).' },
-    veggie: { name: 'Veggie Patch', group: 'veggie', rule: 'Veggie rows: 1 · 3 · 6 · 10 by length',
-      long: 'Veggie Patches side by side in the same row make a line. A line of 1, 2, 3 or 4 scores 1, 3, 6 or 10.' },
+    veggie: { name: 'Veggie Patch', group: 'veggie', rule: 'Veggie lines: 1 · 3 · 6 · 10 by length',
+      long: 'Veggie Patches in a straight line, across a row or down a column, score by length: 1, 2, 3 or 4 in a line score 1, 3, 6 or 10. A veggie can count in both a row line and a column line.' },
     birdbath: { name: 'Birdbath', rule: '+3 if the only birdbath in its row',
       long: 'Scores 3 points if no other Birdbath is in the same row. Two in one row score nothing.' },
     hedgehog: { name: 'Hedgehog', rule: '+4 on an edge, no beehive next to it',
@@ -50,12 +50,12 @@
   // Counts tuned with tools/sim.js (see README "Balance").
   var DECK_COUNTS = {
     flower: 4,      // per colour (x4 colours = 16)
-    veggie: 8,
+    veggie: 11,
     beehive: 5,
     birdbath: 5,
-    hedgehog: 6,
-    mushroom: 5,
-    lantern: 6,
+    hedgehog: 5,
+    mushroom: 4,
+    lantern: 5,
     strawberry: 3, sunflower: 3, pumpkin: 3
   };
 
@@ -135,15 +135,32 @@
     return total;
   }
 
-  // Maximal horizontal runs of veggies: [{row, start, len}]
+  var OPTS = { veggieColumns: true };   // lines across rows and down columns (tuned in tools/sim.js)
+  // Maximal runs of veggies: [{cells, len}] — rows, plus columns when enabled.
   function veggieLines(g) {
     var lines = [];
+    if (OPTS.veggieColumns) {
+      for (var cc = 0; cc < COLS; cc++) {
+        var run = [];
+        for (var rr = 0; rr <= ROWS; rr++) {
+          var idx = rr * COLS + cc;
+          if (rr < ROWS && typeAt(g, idx) === 'veggie') run.push(idx);
+          else { if (run.length >= 2) lines.push({ cells: run, len: run.length, col: true }); run = []; }
+        }
+      }
+    }
+    var inColumn = {};
+    lines.forEach(function (l) { l.cells.forEach(function (i) { inColumn[i] = 1; }); });
     for (var r = 0; r < ROWS; r++) {
-      var len = 0;
+      var cells = [];
       for (var c = 0; c <= COLS; c++) {
-        var isVeg = c < COLS && typeAt(g, r * COLS + c) === 'veggie';
-        if (isVeg) len++;
-        else if (len) { lines.push({ row: r, start: c - len, len: len }); len = 0; }
+        var i2 = r * COLS + c;
+        if (c < COLS && typeAt(g, i2) === 'veggie') cells.push(i2);
+        else {
+          // A lone veggie is a line of 1, unless it already belongs to a column line.
+          if (cells.length >= 2 || (cells.length === 1 && !inColumn[cells[0]])) lines.push({ cells: cells, len: cells.length });
+          cells = [];
+        }
       }
     }
     return lines;
@@ -205,7 +222,7 @@
     veggieLines(g).forEach(function (line) {
       var pts = LINE_POINTS[line.len];
       veg += pts;
-      for (var c = line.start; c < line.start + line.len; c++) per[line.row * COLS + c] = pts / line.len;
+      line.cells.forEach(function (i) { per[i] += pts / line.len; });
     });
     byType.veggie = veg; total += veg;
     return { total: total, per: per, byType: byType };
@@ -249,7 +266,7 @@
         g.forEach(function (cell) { if (cell) seen[cell.card.type] = 1; });
         return Object.keys(seen).length;
       } },
-    { id: 'kitchenGarden', name: 'Kitchen Garden', text: 'Longest veggie row', first: 4, second: 2,
+    { id: 'kitchenGarden', name: 'Kitchen Garden', text: 'Longest veggie line', first: 4, second: 2,
       measure: function (g) { return veggieLines(g).reduce(function (m, l) { return Math.max(m, l.len); }, 0); } },
     { id: 'wildlifeHaven', name: 'Wildlife Haven', text: 'Most hedgehogs and birdbaths', first: 4, second: 2,
       measure: function (g) { return countWhere(g, function (cell) { return cell && (cell.card.type === 'hedgehog' || cell.card.type === 'birdbath'); }); } },
@@ -433,7 +450,7 @@
       ['bestCombo', function (s) { return s.bestCombo.pts >= 4 ? s.bestCombo.pts : 0; }, function (s) { return 'Best combo: ' + s.bestCombo.name + ' +' + s.bestCombo.pts; }],
       ['flowers', function (s) { return s.flowers >= 3 ? s.flowers : 0; }, function (s) { return 'Most flowers (' + s.flowers + ')'; }],
       ['ribbons', function (s) { return s.ribbons; }, function (s) { return 'Most ribbons (' + s.ribbons + ')'; }],
-      ['longestVeg', function (s) { return s.longestVeg >= 2 ? s.longestVeg : 0; }, function (s) { return 'Longest veggie row (' + s.longestVeg + ')'; }],
+      ['longestVeg', function (s) { return s.longestVeg >= 2 ? s.longestVeg : 0; }, function (s) { return 'Longest veggie line (' + s.longestVeg + ')'; }],
       ['wildlife', function (s) { return s.wildlife >= 3 ? s.wildlife : 0; }, function (s) { return 'Wildlife friend (' + s.wildlife + ')'; }],
       ['kinds', function (s) { return s.kinds >= 5 ? s.kinds : 0; }, function (s) { return 'Most variety (' + s.kinds + ' kinds)'; }]
     ];
@@ -485,7 +502,7 @@
         var val = scoreGarden(g2).total - base;
         var dg = goal.measure(g2) - baseGoal;
         val += 0.8 * (goal.low ? -dg : dg);
-        if (focus[card.type]) val += 4 * focus[card.type];
+        if (focus[card.type] && !(SEASONAL.hasOwnProperty(card.type) && SEASONAL[card.type] !== state.season)) val += 4 * focus[card.type];
         val += rng() * 0.01;  // tie-break
         if (val > bestVal) { bestVal = val; best = { cardId: card.id, plot: plot }; }
       });
@@ -499,7 +516,7 @@
     FLOWER_COLORS: FLOWER_COLORS, TYPES: TYPES, DECK_COUNTS: DECK_COUNTS, GOALS: GOALS, NEIGHBORS: NEIGHBORS,
     isEdge: isEdge, isCorner: isCorner, cardName: cardName, cardInfo: cardInfo, artId: artId,
     emptyGarden: emptyGarden, buildDeck: buildDeck, mulberry32: mulberry32, shuffle: shuffle,
-    scoreGarden: scoreGarden, marginalGain: marginalGain, flowerSetScore: flowerSetScore, veggieLines: veggieLines,
+    OPTS: OPTS, scoreGarden: scoreGarden, marginalGain: marginalGain, flowerSetScore: flowerSetScore, veggieLines: veggieLines,
     goalInfo: goalInfo, goalAwards: goalAwards,
     newGame: newGame, findPlayer: findPlayer, setPick: setPick, clearPick: clearPick, lockIn: lockIn,
     allLocked: allLocked, revealRound: revealRound, afterReveal: afterReveal, nextSeason: nextSeason,

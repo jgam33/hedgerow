@@ -1,0 +1,34 @@
+Hedgerow bot playtest: 400 games, 0 errors/stalls
+
+Strategy    games  avg score  win rate  (fair share)
+random        186       28.0        5%        (33%)
+greedy        132       45.3       55%        (33%)
+flowers       148       42.0       28%        (33%)
+veggies       157       42.1       27%        (33%)
+critters      137       43.0       36%        (33%)
+seasonal      140       45.9       60%        (33%)
+
+All-greedy 4p tables (100 games): where points come from, per player per game
+Card type      cards  points  pts/card
+flower          3.27    6.82      2.09
+beehive         0.79    3.62      4.57
+veggie          2.01    4.38      2.18
+birdbath        1.19    3.56      2.99
+hedgehog        1.24    4.92      3.96
+mushroom        0.99    4.46      4.51
+strawberry      0.47    1.39      2.98
+sunflower       0.55    1.57      2.86
+pumpkin         0.50    1.57      3.14
+lantern         1.00    3.21      3.21
+goals                   6.68
+
+Greedy final score: avg 42.2, spread (sd) 4.8, min 26, max 60
+
+One strategy vs 3 greedy (4p, 100 games each): win rate (fair 25%), avg score vs table
+random         0%   27.0 vs 44.0
+flowers       10%   40.2 vs 43.3
+veggies       12%   41.1 vs 44.1
+critters      21%   41.9 vs 42.6
+seasonal      32%   43.3 vs 42.4
+
+Total games: 900, errors/stalls: 0
