@@ -6,121 +6,18 @@
 <title>Hedgerow — TV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
-<style>
-  /* Sized in vh so it scales from Silk's ~960x540 CSS viewport up to true 1080p.
-     5% padding keeps everything inside the TV-safe area. */
-  body { overflow: hidden; }
-  .tv {
-    height: 100vh;
-    padding: 5vh 5vw;
-    display: flex;
-    gap: 5vw;
-  }
-  .join {
-    flex: 0 0 38vw;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-  h1 {
-    margin: 0 0 1vh;
-    font-size: 7vh;
-    font-weight: 600;
-    color: var(--sage-deep);
-    letter-spacing: 0.02em;
-  }
-  .label { font-size: 3vh; color: var(--muted); margin: 0; }
-  .code {
-    font-size: 13vh;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    margin: 0 0 2vh 0.15em;
-    line-height: 1.1;
-  }
-  .qr {
-    width: 34vh;
-    height: 34vh;
-    background: #fff;
-    border-radius: 3vh;
-    padding: 2vh;
-    box-shadow: var(--shadow);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 2.6vh;
-  }
-  .qr svg { width: 100%; height: 100%; display: block; }
-  .url { font-size: 2.2vh; color: var(--muted); margin-top: 2vh; word-break: break-all; }
-
-  .lobby { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .lobby h2 { font-size: 4.5vh; font-weight: 600; margin: 0 0 3vh; }
-  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 3vh; }
-  .slot {
-    height: 20vh;
-    border-radius: 3vh;
-    background: var(--cream-deep);
-    border: 0.5vh dashed #d9ccb0;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    padding-bottom: 3vh;
-    position: relative;
-  }
-  .slot.filled { border-style: solid; background: #fff; box-shadow: var(--shadow); }
-  .slot.away { opacity: 0.45; }
-  .slot .empty { font-size: 3vh; color: #b9ab90; margin-bottom: 4vh; }
-  .slot .pname {
-    font-size: 6vh;
-    font-weight: 600;
-    display: inline-block;
-    transform-origin: 50% 100%;
-    will-change: transform;
-  }
-  .slot .meta { font-size: 2.2vh; color: var(--muted); }
-  .slot .leaf {
-    position: absolute; top: 2vh; left: 2vh;
-    width: 3vh; height: 3vh; border-radius: 0 60% 0 60%;
-  }
-
-  /* Squash-and-stretch: transforms only, so it stays on the compositor. */
-  .boing { animation: boing 620ms cubic-bezier(.3,.7,.4,1); }
-  @keyframes boing {
-    0%   { transform: translateY(0)     scale(1, 1); }
-    14%  { transform: translateY(0)     scale(1.22, 0.78); }
-    38%  { transform: translateY(-45%)  scale(0.86, 1.16); }
-    58%  { transform: translateY(0)     scale(1.14, 0.86); }
-    74%  { transform: translateY(-8%)   scale(0.97, 1.04); }
-    100% { transform: translateY(0)     scale(1, 1); }
-  }
-
-  .actions { margin-top: 4vh; display: flex; align-items: center; gap: 3vw; }
-  .start {
-    font-size: 4.5vh;
-    font-weight: 600;
-    padding: 1.6vh 6vh;
-    border-radius: 99vh;
-    border: 0;
-    background: var(--sage);
-    color: #fff;
-    box-shadow: 0 0.6vh 0 var(--sage-deep);
-    outline: none;
-    transition: transform 120ms;
-  }
-  /* Big obvious focus ring for the d-pad */
-  .start:focus { box-shadow: 0 0.6vh 0 var(--sage-deep), 0 0 0 1vh var(--cream), 0 0 0 1.8vh var(--bark); }
-  .start.dim { background: #b9c7b6; box-shadow: 0 0.6vh 0 #98a895; }
-  .start.dim:focus { box-shadow: 0 0.6vh 0 #98a895, 0 0 0 1vh var(--cream), 0 0 0 1.8vh var(--bark); }
-  .start:active { transform: translateY(0.4vh); }
-  .hint { font-size: 2.8vh; color: var(--muted); }
-  .net { position: fixed; right: 3vw; bottom: 3vh; font-size: 2vh; color: var(--muted); }
-  .nudge { animation: nudge 360ms; }
-  @keyframes nudge {
-    0%,100% { transform: translateX(0); } 25% { transform: translateX(-1vh); } 75% { transform: translateX(1vh); }
-  }
-</style>
+<link rel="stylesheet" href="host.css">
 </head>
-<body>
-<div class="tv">
+<body class="season-0">
+<!-- Season palettes cross-fade with opacity only (cheap on Fire TV). -->
+<div class="bg bg-0 on" id="bg0"></div>
+<div class="bg bg-1" id="bg1"></div>
+<div class="bg bg-2" id="bg2"></div>
+
+<!-- ===== Lobby (Phase 1) ===== -->
+<div class="tv" id="lobby">
   <section class="join">
     <h1>Hedgerow</h1>
     <p class="label">Scan to join, or enter code</p>
@@ -128,263 +25,54 @@
     <div class="qr" id="qr">Opening room…</div>
     <div class="url" id="url"></div>
   </section>
-
   <section class="lobby">
     <h2 id="lobbyTitle">Waiting for players</h2>
     <div class="slots" id="slots"></div>
-    <div class="actions">
-      <button class="start dim" id="start" autofocus>Start</button>
-      <span class="hint" id="hint">Need at least 2 players</span>
+    <p class="hostnote" id="hostNote"></p>
+    <div class="devbots hidden" id="devBots">
+      <span>Dev:</span>
+      <button class="chip" id="addRandom">+ Random bot</button>
+      <button class="chip" id="addGreedy">+ Greedy bot</button>
+      <button class="chip" id="clearBots">Remove bots</button>
     </div>
   </section>
 </div>
-<div class="net"><span class="status-dot" id="netDot"></span><span id="netText">Connecting…</span></div>
+
+<!-- ===== How to play ===== -->
+<div class="howto hidden" id="howto">
+  <h2 class="display">How to play</h2>
+  <div class="panels" id="panels"></div>
+  <div class="dots" id="howtoDots"></div>
+</div>
+
+<!-- ===== Game ===== -->
+<div class="game hidden" id="game">
+  <header class="top">
+    <div class="brand display">Hedgerow</div>
+    <div class="seasonpill display" id="seasonPill"></div>
+    <div class="goal" id="goalCard"></div>
+  </header>
+  <div class="banner display hidden" id="banner"></div>
+  <main class="gardens" id="gardens"></main>
+</div>
+
+<!-- ===== Footer: remote-friendly buttons + status ===== -->
+<footer class="foot">
+  <div class="hint" id="hint"></div>
+  <div class="buttons">
+    <button class="btn primary" id="btnPrimary">Start</button>
+    <button class="btn secondary hidden" id="btnSecondary">Skip</button>
+    <button class="btn icon" id="btnMute" aria-label="Sound on/off">♪</button>
+  </div>
+</footer>
+<div class="net"><span class="roomtag" id="roomTag"></span><span class="status-dot" id="netDot"></span><span id="netText">Connecting…</span></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="common.js"></script>
-<script>
-(function () {
-  var H = HEDGEROW;
-  var P = H.params();
-  var forcedCode = H.normalizeCode(P.room);       // dev mode pins the code
-  var code = forcedCode.length === 4 ? forcedCode
-           : (sessionStorage.getItem('hedgerow.host.code') || H.randomCode());
-  var peer = null;
-  var players = [];   // { key, name, color, conn, lastSeen, waves, el }
-  var started = false;
-  var idRetries = 0;
-
-  var $ = function (id) { return document.getElementById(id); };
-  var startBtn = $('start');
-
-  // ---------- network status ----------
-  function setNet(state, text) {
-    $('netDot').className = 'status-dot ' + state;
-    $('netText').textContent = text;
-  }
-
-  // ---------- room / peer ----------
-  function openRoom() {
-    if (peer) { try { peer.destroy(); } catch (e) {} }
-    setNet('warn', 'Opening room ' + code + '…');
-    peer = new Peer(H.peerIdFor(code), { debug: 1 });
-
-    peer.on('open', function () {
-      idRetries = 0;
-      sessionStorage.setItem('hedgerow.host.code', code);
-      showJoinInfo();
-      setNet('ok', 'Room open');
-    });
-
-    peer.on('connection', function (conn) {
-      conn.on('data', function (msg) { onMessage(conn, msg); });
-      conn.on('close', function () { markAway(conn); });
-      conn.on('error', function () { markAway(conn); });
-    });
-
-    peer.on('disconnected', function () {
-      // Lost the signaling server (Wi-Fi blip). Existing phone links usually
-      // survive; we just need the server back so new phones can join.
-      setNet('warn', 'Reconnecting to server…');
-      setTimeout(function () { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500);
-    });
-
-    peer.on('error', function (err) {
-      if (err.type === 'unavailable-id') {
-        // After a TV refresh, the old ID can linger for a few seconds.
-        idRetries++;
-        if (forcedCode || idRetries < 4) {
-          setNet('warn', 'Room ' + code + ' still closing, retrying…');
-          setTimeout(openRoom, 2500);
-        } else {
-          code = H.randomCode(); idRetries = 0; openRoom();
-        }
-      } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
-        setNet('bad', 'Server unreachable, retrying…');
-        setTimeout(openRoom, 3000);
-      } else if (err.type === 'browser-incompatible') {
-        setNet('bad', 'This browser has no WebRTC support');
-      } else {
-        console.warn('peer error', err.type, err);
-      }
-    });
-  }
-
-  function joinUrl() {
-    var base = location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
-    return base + 'play.html?room=' + code;
-  }
-
-  function showJoinInfo() {
-    $('code').textContent = code;
-    var url = joinUrl();
-    $('url').textContent = url.replace(/^https?:\/\//, '');
-    var qr = qrcode(0, 'M');
-    qr.addData(url);
-    qr.make();
-    $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  }
-
-  // ---------- players ----------
-  function findByKey(key) {
-    for (var i = 0; i < players.length; i++) if (players[i].key === key) return players[i];
-    return null;
-  }
-  function findByConn(conn) {
-    for (var i = 0; i < players.length; i++) if (players[i].conn === conn) return players[i];
-    return null;
-  }
-  function isHere(p) { return p.conn && p.conn.open && (Date.now() - p.lastSeen) < H.AWAY_MS; }
-  function hereCount() { return players.filter(isHere).length; }
-  function usedColors() { return players.map(function (p) { return p.color; }); }
-  function nextColor() {
-    var used = usedColors();
-    for (var i = 0; i < H.COLORS.length; i++) if (used.indexOf(H.COLORS[i]) < 0) return H.COLORS[i];
-    return H.COLORS[0];
-  }
-
-  function send(conn, msg) { try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
-
-  function onMessage(conn, msg) {
-    if (!msg || typeof msg !== 'object') return;
-    var p = findByConn(conn);
-    if (p) p.lastSeen = Date.now();
-
-    if (msg.t === 'hello') {
-      var name = H.cleanName(msg.name);
-      if (!name) return;
-      var key = H.nameKey(name);
-      var existing = findByKey(key);
-
-      if (existing) {
-        // Rejoin by name (phone refreshed / Wi-Fi dropped). Swap in the new link.
-        if (existing.conn && existing.conn !== conn) { try { existing.conn.close(); } catch (e) {} }
-        existing.conn = conn;
-        existing.name = name;
-        existing.lastSeen = Date.now();
-        p = existing;
-      } else {
-        if (players.length >= H.MAX_PLAYERS) {
-          // Full: reuse the slot of whoever has been away longest, if anyone.
-          var away = players.filter(function (x) { return !isHere(x); })
-                            .sort(function (a, b) { return a.lastSeen - b.lastSeen; })[0];
-          if (!away) {
-            send(conn, { t: 'full' });
-            setTimeout(function () { try { conn.close(); } catch (e) {} }, 800);
-            return;
-          }
-          players.splice(players.indexOf(away), 1);
-        }
-        p = { key: key, name: name, color: nextColor(), conn: conn, lastSeen: Date.now(), waves: 0 };
-        players.push(p);
-      }
-      send(conn, { t: 'welcome', name: p.name, color: p.color, code: code, started: started });
-      render();
-      return;
-    }
-
-    if (!p) return; // ignore anything before hello
-
-    if (msg.t === 'wave') {
-      p.waves++;
-      render();
-      bounce(p);
-      send(conn, { t: 'waved', n: p.waves, id: msg.id });
-    } else if (msg.t === 'ping') {
-      send(conn, { t: 'pong', ts: msg.ts });
-    }
-  }
-
-  function markAway(conn) {
-    var p = findByConn(conn);
-    if (p) { p.lastSeen = 0; render(); }
-  }
-
-  // ---------- rendering ----------
-  var slotEls = [];
-  (function buildSlots() {
-    for (var i = 0; i < H.MAX_PLAYERS; i++) {
-      var el = document.createElement('div');
-      el.className = 'slot';
-      el.innerHTML = '<span class="leaf"></span><span class="empty">Open seat</span>' +
-                     '<span class="pname"></span><span class="meta"></span>';
-      $('slots').appendChild(el);
-      slotEls.push(el);
-    }
-  })();
-
-  function render() {
-    for (var i = 0; i < slotEls.length; i++) {
-      var el = slotEls[i], p = players[i];
-      var nameEl = el.querySelector('.pname');
-      if (p) {
-        el.className = 'slot filled' + (isHere(p) ? '' : ' away');
-        el.querySelector('.empty').style.display = 'none';
-        el.querySelector('.leaf').style.background = p.color;
-        nameEl.textContent = p.name;
-        nameEl.style.color = p.color;
-        el.querySelector('.meta').textContent = isHere(p)
-          ? (p.waves ? p.waves + (p.waves === 1 ? ' wave' : ' waves') : 'Joined')
-          : 'Reconnecting…';
-        p.el = nameEl;
-      } else {
-        el.className = 'slot';
-        el.querySelector('.empty').style.display = '';
-        el.querySelector('.leaf').style.background = 'transparent';
-        nameEl.textContent = '';
-        el.querySelector('.meta').textContent = '';
-      }
-    }
-    var n = hereCount();
-    $('lobbyTitle').textContent = started ? 'Game on! (Phase 2 coming soon)'
-      : n === 0 ? 'Waiting for players' : n + ' of ' + H.MAX_PLAYERS + ' players here';
-    var ready = n >= H.MIN_PLAYERS;
-    startBtn.className = 'start' + (ready ? '' : ' dim');
-    $('hint').textContent = started ? 'Tap Wave on your phone!' : ready ? 'Press OK to start' : 'Need at least ' + H.MIN_PLAYERS + ' players';
-  }
-
-  function bounce(p) {
-    var el = p.el;
-    if (!el) return;
-    el.classList.remove('boing');
-    void el.offsetWidth;            // restart the animation
-    el.classList.add('boing');
-  }
-
-  // ---------- start button (d-pad friendly) ----------
-  function pressStart() {
-    if (hereCount() < H.MIN_PLAYERS) {
-      startBtn.classList.remove('nudge'); void startBtn.offsetWidth; startBtn.classList.add('nudge');
-      return;
-    }
-    started = true;
-    players.forEach(function (p) { send(p.conn, { t: 'start' }); });
-    render();
-  }
-  startBtn.addEventListener('click', pressStart);
-  // Keep focus on Start so the remote's center button always works.
-  function refocus() { if (document.activeElement !== startBtn) startBtn.focus(); }
-  document.addEventListener('keydown', function (e) {
-    // 13 = Enter / Fire TV center. 23 = DPAD_CENTER on some Android browsers.
-    if (e.keyCode === 23) { e.preventDefault(); pressStart(); return; }
-    if (document.activeElement !== startBtn) { refocus(); if (e.keyCode === 13) { e.preventDefault(); pressStart(); } }
-  });
-  window.addEventListener('load', refocus);
-  setTimeout(refocus, 500);
-
-  // Re-evaluate "away" status once a second.
-  var lastSig = '';
-  setInterval(function () {
-    var sig = players.map(isHere).join();
-    if (sig !== lastSig) { lastSig = sig; render(); }
-  }, 1000);
-
-  window.addEventListener('beforeunload', function () { if (peer) peer.destroy(); });
-
-  render();
-  openRoom();
-})();
-</script>
+<script src="rules.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="host.js"></script>
 </body>
 </html>

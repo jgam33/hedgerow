@@ -7,87 +7,20 @@
 <title>Hedgerow — Play</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
-<style>
-  body { overscroll-behavior: none; touch-action: manipulation; }
-  .wrap {
-    min-height: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-  }
-  h1 { margin: 8px 0 4px; font-size: 34px; font-weight: 600; color: var(--sage-deep); text-align: center; }
-  .sub { text-align: center; color: var(--muted); margin: 0 0 24px; }
-  .hidden { display: none !important; }
-
-  label { display: block; font-size: 16px; color: var(--muted); margin: 14px 0 6px; }
-  input {
-    width: 100%;
-    font: inherit;
-    font-size: 26px;
-    padding: 12px 16px;
-    border-radius: 16px;
-    border: 3px solid #e3d8bf;
-    background: #fff;
-    color: var(--bark);
-    outline: none;
-  }
-  input:focus { border-color: var(--sage); }
-  #codeInput { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font-weight: 600; }
-  .primary {
-    margin-top: 26px;
-    width: 100%;
-    font-size: 26px;
-    font-weight: 600;
-    padding: 16px;
-    border: 0;
-    border-radius: 99px;
-    background: var(--sage);
-    color: #fff;
-    box-shadow: 0 5px 0 var(--sage-deep);
-  }
-  .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--sage-deep); }
-  .error { color: var(--berry); text-align: center; min-height: 1.4em; margin-top: 12px; }
-
-  .play { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .me { font-size: 30px; font-weight: 600; margin-bottom: 4px; }
-  .room { color: var(--muted); margin-bottom: 28px; }
-  .wave {
-    width: min(72vw, 320px);
-    height: min(72vw, 320px);
-    border-radius: 50%;
-    border: 0;
-    font-size: 44px;
-    font-weight: 600;
-    color: #fff;
-    background: var(--sage);
-    box-shadow: 0 10px 0 rgba(0,0,0,0.18);
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    transition: transform 90ms;
-  }
-  .wave:active, .wave.pressed { transform: translateY(6px) scale(0.97, 0.94); }
-  .wave:disabled { filter: grayscale(0.8); opacity: 0.55; }
-  .count { margin-top: 26px; color: var(--muted); min-height: 1.4em; }
-
-  .statusbar {
-    margin-top: 18px;
-    text-align: center;
-    font-size: 15px;
-    color: var(--muted);
-  }
-  .linkish { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; margin-top: 10px; }
-</style>
+<link rel="stylesheet" href="play.css">
 </head>
 <body>
 <div class="wrap">
-  <h1>Hedgerow</h1>
+  <header class="bar">
+    <div class="brand">Hedgerow</div>
+    <div class="pill hidden" id="pill"></div>
+    <div class="score hidden" id="score"></div>
+    <button class="mute" id="muteBtn" aria-label="Sound on/off">♪</button>
+  </header>
 
-  <!-- Join form -->
+  <!-- Join form (Phase 1) -->
   <form id="joinView" autocomplete="off">
     <p class="sub">Join the game on the TV</p>
     <label for="codeInput">Room code</label>
@@ -98,216 +31,72 @@
     <div class="error" id="joinError"></div>
   </form>
 
-  <!-- Controller -->
-  <div id="playView" class="play hidden">
+  <!-- Lobby -->
+  <section id="lobbyView" class="view center hidden">
     <div class="me" id="meName"></div>
-    <div class="room" id="meRoom"></div>
+    <div class="muted" id="meRoom"></div>
+    <ul class="plist" id="plist"></ul>
     <button class="wave" id="waveBtn" disabled>Wave</button>
-    <div class="count" id="count"></div>
-    <button class="linkish" id="leaveBtn">Leave room</button>
-  </div>
+    <div class="muted small" id="lobbyHint"></div>
+    <button class="primary hidden" id="startBtn">Start game</button>
+  </section>
 
-  <div class="statusbar"><span class="status-dot" id="dot"></span><span id="statusText">Not connected</span></div>
+  <!-- How to play (shown on TV) -->
+  <section id="howtoView" class="view center hidden">
+    <div class="critter"></div>
+    <h2>How to play is on the TV</h2>
+    <p class="muted" id="howtoHint"></p>
+    <div class="row hidden" id="howtoBtns">
+      <button class="secondary" id="skipBtn">Skip</button>
+      <button class="primary" id="nextBtn">Next</button>
+    </div>
+  </section>
+
+  <!-- Picking -->
+  <section id="pickView" class="view hidden">
+    <button class="goalchip" id="goalChip"></button>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="rulebox" id="ruleBox"></div>
+    <div id="pickControls">
+      <div class="hand" id="hand"></div>
+      <div class="row">
+        <button class="secondary" id="undoBtn">Undo</button>
+        <button class="primary" id="lockBtn">Lock In</button>
+      </div>
+    </div>
+    <div class="waiting hidden" id="waiting">
+      <div class="critter bob"></div>
+      <div class="wtext" id="waitText"></div>
+    </div>
+  </section>
+
+  <!-- Reveal -->
+  <section id="revealView" class="view center hidden">
+    <div class="bigcard" id="revealCard"></div>
+    <div class="gain" id="revealGain"></div>
+    <p class="muted">Watch the TV!</p>
+  </section>
+
+  <!-- Season end / Harvest Festival -->
+  <section id="endView" class="view center hidden">
+    <div class="endicon" id="endIcon"></div>
+    <h2 id="endTitle"></h2>
+    <p id="endGoal"></p>
+    <div class="endscore" id="endScore"></div>
+    <p class="muted" id="endLine"></p>
+    <button class="primary hidden" id="endBtn"></button>
+    <p class="muted small" id="endHint"></p>
+  </section>
+
+  <div class="statusbar"><span class="status-dot" id="dot"></span><span id="statusText">Not connected</span>
+    <button class="linkish hidden" id="leaveBtn">Leave</button></div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="common.js"></script>
-<script>
-(function () {
-  var H = HEDGEROW;
-  var P = H.params();
-  // `slot` keeps dev-mode iframes (which share sessionStorage) from overwriting each other.
-  var STORE = 'hedgerow.player' + (P.slot ? '.' + P.slot : '');
-  var $ = function (id) { return document.getElementById(id); };
-
-  var me = null;          // { code, name }
-  var peer = null, conn = null;
-  var state = 'idle';     // idle | connecting | connected | full
-  var lastPong = 0, retryTimer = null, retryDelay = 1000, pingTimer = null, waveSeq = 0;
-
-  function setStatus(cls, text) { $('dot').className = 'status-dot ' + cls; $('statusText').textContent = text; }
-
-  // ---------- views ----------
-  function showJoin(err) {
-    $('joinView').classList.remove('hidden');
-    $('playView').classList.add('hidden');
-    $('joinError').textContent = err || '';
-  }
-  function showPlay() {
-    $('joinView').classList.add('hidden');
-    $('playView').classList.remove('hidden');
-    $('meName').textContent = me.name;
-    $('meRoom').textContent = 'Room ' + me.code;
-  }
-
-  // ---------- networking ----------
-  function hostId() { return H.peerIdFor(me.code); }
-
-  function clearRetry() { if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
-  function scheduleReconnect(why) {
-    if (!me || state === 'full') return;
-    clearRetry();
-    state = 'connecting';
-    $('waveBtn').disabled = true;
-    setStatus('warn', (why || 'Reconnecting') + '…');
-    retryTimer = setTimeout(connect, retryDelay);
-    retryDelay = Math.min(retryDelay * 1.6, 5000);
-  }
-
-  function connect() {
-    clearRetry();
-    if (!me) return;
-    state = 'connecting';
-    setStatus('warn', 'Connecting to room ' + me.code + '…');
-
-    if (!peer || peer.destroyed) {
-      peer = new Peer({ debug: 1 });
-      peer.on('open', openConn);
-      peer.on('disconnected', function () {
-        // Signaling server dropped; data link to the TV may still be fine.
-        setTimeout(function () { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000);
-      });
-      peer.on('error', function (err) {
-        if (err.type === 'peer-unavailable') scheduleReconnect('Room ' + me.code + ' not found — is the TV on? Retrying');
-        else if (err.type === 'browser-incompatible') setStatus('bad', 'This browser has no WebRTC support');
-        else { try { peer.destroy(); } catch (e) {} scheduleReconnect('Network hiccup, retrying'); }
-      });
-    } else if (peer.open) {
-      openConn();
-    } else if (peer.disconnected) {
-      peer.reconnect();
-    }
-  }
-
-  function openConn() {
-    if (conn) { try { conn.close(); } catch (e) {} }
-    var c = peer.connect(hostId(), { reliable: true, serialization: 'json' });
-    conn = c;
-    c.on('open', function () {
-      if (c !== conn) return;
-      lastPong = Date.now();
-      c.send({ t: 'hello', name: me.name });
-    });
-    c.on('data', function (msg) { if (c === conn) onMessage(msg); });
-    c.on('close', function () { if (c === conn && state !== 'full') scheduleReconnect('Lost the TV, reconnecting'); });
-    c.on('error', function () { if (c === conn) scheduleReconnect('Connection error, retrying'); });
-  }
-
-  function onMessage(msg) {
-    lastPong = Date.now();
-    if (msg.t === 'welcome') {
-      state = 'connected';
-      retryDelay = 1000;
-      me.name = msg.name;
-      $('waveBtn').disabled = false;
-      $('waveBtn').style.background = msg.color;
-      $('waveBtn').style.boxShadow = '0 10px 0 rgba(0,0,0,0.18)';
-      $('meName').style.color = msg.color;
-      setStatus('ok', msg.started ? 'Connected — game started' : 'Connected to TV');
-    } else if (msg.t === 'pong') {
-      var rtt = Date.now() - msg.ts;
-      if (state === 'connected') setStatus('ok', 'Connected · ' + rtt + ' ms round trip');
-    } else if (msg.t === 'waved') {
-      $('count').textContent = 'The TV got ' + msg.n + (msg.n === 1 ? ' wave' : ' waves');
-    } else if (msg.t === 'start') {
-      setStatus('ok', 'Game started!');
-    } else if (msg.t === 'full') {
-      state = 'full';
-      leave('That room is full (4 players max).');
-    }
-  }
-
-  // Heartbeat: keeps the TV's "here" indicator fresh, and notices dead links
-  // (phone locked, Wi-Fi switched) faster than WebRTC's own timeout.
-  function startPing() {
-    if (pingTimer) clearInterval(pingTimer);
-    pingTimer = setInterval(function () {
-      if (state !== 'connected' || !conn) return;
-      if (Date.now() - lastPong > H.AWAY_MS) { scheduleReconnect('TV stopped answering, reconnecting'); return; }
-      try { conn.send({ t: 'ping', ts: Date.now() }); } catch (e) {}
-    }, H.PING_MS);
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    // Phone just woke up: check the link right away instead of waiting.
-    if (document.visibilityState === 'visible' && me && state !== 'full') {
-      if (!conn || !conn.open || Date.now() - lastPong > H.AWAY_MS) { retryDelay = 300; scheduleReconnect('Waking up'); }
-    }
-  });
-
-  // ---------- join / leave ----------
-  function join(code, name) {
-    code = H.normalizeCode(code);
-    name = H.cleanName(name);
-    if (code.length !== 4) return showJoin('Room codes are 4 letters.');
-    if (!name) return showJoin('Pick a name.');
-    me = { code: code, name: name };
-    sessionStorage.setItem(STORE, JSON.stringify(me));   // survives refresh → auto-rejoin
-    try { localStorage.setItem('hedgerow.lastName', name); } catch (e) {}
-    state = 'connecting';
-    retryDelay = 1000;
-    showPlay();
-    connect();
-    startPing();
-  }
-
-  function leave(err) {
-    sessionStorage.removeItem(STORE);
-    clearRetry();
-    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-    var code = me ? me.code : '';
-    me = null;
-    if (state !== 'full') state = 'idle';
-    $('codeInput').value = code;
-    setStatus('', 'Not connected');
-    showJoin(err);
-    state = 'idle';
-  }
-
-  $('joinView').addEventListener('submit', function (e) {
-    e.preventDefault();
-    join($('codeInput').value, $('nameInput').value);
-  });
-  $('leaveBtn').addEventListener('click', function () { leave(); });
-
-  // ---------- wave ----------
-  function wave() {
-    if (state !== 'connected' || !conn) return;
-    try { conn.send({ t: 'wave', id: ++waveSeq }); } catch (e) {}
-    if (navigator.vibrate) navigator.vibrate(15);
-  }
-  var waveBtn = $('waveBtn');
-  // pointerdown fires immediately on touch (no 300ms click delay).
-  waveBtn.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
-    waveBtn.classList.add('pressed');
-    wave();
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-    waveBtn.addEventListener(ev, function () { waveBtn.classList.remove('pressed'); });
-  });
-  waveBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wave(); } });
-  waveBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-  // ---------- boot ----------
-  window.addEventListener('beforeunload', function () { if (peer) peer.destroy(); });
-
-  var saved = null;
-  try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (e) {}
-  var urlCode = H.normalizeCode(P.room);
-  $('codeInput').value = urlCode || (saved && saved.code) || '';
-  try { $('nameInput').value = P.name || localStorage.getItem('hedgerow.lastName') || ''; } catch (e) {}
-
-  if (saved && saved.name && (!urlCode || urlCode === saved.code)) {
-    join(saved.code, saved.name);              // refresh → silent rejoin by name
-  } else if (urlCode && P.name) {
-    join(urlCode, P.name);                     // dev mode auto-join
-  } else {
-    showJoin();
-    (urlCode ? $('nameInput') : $('codeInput')).focus();
-  }
-})();
-</script>
+<script src="rules.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="play.js"></script>
 </body>
 </html>

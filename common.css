@@ -2,12 +2,21 @@
 :root {
   --cream: #fbf6ea;
   --cream-deep: #f2e9d4;
+  --paper: #fffdf7;
   --sage: #8fae8b;
   --sage-deep: #5f7f5c;
+  --moss: #6f8a4e;
+  --rose: #d4a5a5;
+  --rose-deep: #b57272;
+  --honey: #e2b65b;
+  --honey-deep: #b98c34;
   --bark: #4a3f35;
   --muted: #8a7e70;
+  --line: #e3d8bf;
   --berry: #c96f6f;
-  --shadow: 0 0.4em 0 rgba(74, 63, 53, 0.12);
+  --shadow: 0 0.4em 0 rgba(74, 63, 53, 0.10);
+  --accent: var(--sage);
+  --accent-deep: var(--sage-deep);
 }
 
 * { box-sizing: border-box; }
@@ -15,16 +24,17 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--cream);
+  background-color: var(--cream);
+  /* Light paper texture: a tiny static dot pattern (no filters). */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='3' cy='5' r='0.8' fill='%23c9b994' opacity='0.35'/%3E%3Ccircle cx='15' cy='17' r='0.7' fill='%23c9b994' opacity='0.3'/%3E%3Ccircle cx='19' cy='4' r='0.5' fill='%23c9b994' opacity='0.3'/%3E%3C/svg%3E");
   color: var(--bark);
-  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  font-family: "Nunito", "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+h1, h2, h3, .display, button { font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
+button { cursor: pointer; }
+.hidden { display: none !important; }
 
 .status-dot {
   display: inline-block;
@@ -38,3 +48,33 @@ button {
 .status-dot.ok { background: var(--sage); }
 .status-dot.warn { background: #e0b25c; }
 .status-dot.bad { background: var(--berry); }
+
+/* ---------- cards ---------- */
+.art { display: block; width: 100%; height: 100%; }
+.card {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 0.9em;
+  box-shadow: 0 0.25em 0 rgba(74, 63, 53, 0.10);
+  padding: 0.35em 0.3em 0.4em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.card .art { width: 78%; height: auto; aspect-ratio: 1; }
+.card .cname { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 0.85em; line-height: 1.1; margin-top: 0.15em; }
+.card .crule { font-size: 0.7em; color: var(--muted); line-height: 1.15; margin-top: 0.2em; }
+/* A thin type stripe along the top edge (decoration only; the name and art carry the meaning). */
+.card::before {
+  content: ""; position: absolute; left: 18%; right: 18%; top: -2px; height: 0.3em; border-radius: 0 0 0.3em 0.3em;
+  background: var(--line);
+}
+.t-flower::before { background: var(--rose); }
+.t-beehive::before, .t-sunflower::before { background: var(--honey); }
+.t-veggie::before, .t-pumpkin::before { background: #e58d4f; }
+.t-birdbath::before { background: #a9cbe0; }
+.t-hedgehog::before { background: #b68b6a; }
+.t-mushroom::before, .t-strawberry::before { background: #c9625f; }
+.t-lantern::before { background: #f2cd63; }

@@ -1,0 +1,189 @@
+/* Hedgerow TV. Sized in vh/vw so it scales from Silk's ~960x540 CSS viewport to true 1080p.
+   Animations use transform/opacity only (Fire TV GPU is weak). */
+html, body { overflow: hidden; }
+body { background-color: var(--cream); }
+
+/* ---------- season palettes (cross-fade layers) ---------- */
+.bg { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1800ms ease; pointer-events: none; }
+.bg.on { opacity: 1; }
+.bg-0 { background: radial-gradient(ellipse at 8% 0%, rgba(230,166,170,0.30), transparent 45%),
+                    radial-gradient(ellipse at 95% 100%, rgba(143,174,139,0.28), transparent 50%); }
+.bg-1 { background: radial-gradient(ellipse at 90% 0%, rgba(242,193,78,0.30), transparent 48%),
+                    radial-gradient(ellipse at 5% 100%, rgba(226,182,91,0.25), transparent 50%); }
+.bg-2 { background: radial-gradient(ellipse at 5% 0%, rgba(201,110,73,0.26), transparent 48%),
+                    radial-gradient(ellipse at 95% 100%, rgba(181,114,114,0.26), transparent 50%); }
+body.season-0 { --accent: #c98a8f; --accent-deep: #a9666c; }
+body.season-1 { --accent: #d9a840; --accent-deep: #a87d22; }
+body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
+
+/* ---------- lobby ---------- */
+.tv { height: 86vh; padding: 5vh 5vw 0; display: flex; gap: 5vw; }
+.join { flex: 0 0 36vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.join h1 { margin: 0 0 1vh; font-size: 7vh; font-weight: 600; color: var(--sage-deep); letter-spacing: 0.02em; }
+.label { font-size: 3vh; color: var(--muted); margin: 0; }
+.code { font-family: "Fredoka", sans-serif; font-size: 12vh; font-weight: 600; letter-spacing: 0.15em; margin: 0 0 2vh 0.15em; line-height: 1.1; }
+.qr { width: 32vh; height: 32vh; background: #fff; border-radius: 3vh; padding: 2vh; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 2.6vh; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.url { font-size: 2.2vh; color: var(--muted); margin-top: 2vh; word-break: break-all; }
+.lobby { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.lobby h2 { font-size: 4.5vh; font-weight: 600; margin: 0 0 3vh; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 3vh; }
+.slot { height: 19vh; border-radius: 3vh; background: var(--cream-deep); border: 0.5vh dashed #d9ccb0;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2.6vh; position: relative; }
+.slot.filled { border-style: solid; background: #fff; box-shadow: var(--shadow); }
+.slot.away { opacity: 0.45; }
+.slot .empty { font-size: 3vh; color: #b9ab90; margin-bottom: 4vh; }
+.slot .pname { font-family: "Fredoka", sans-serif; font-size: 5.6vh; font-weight: 600; display: inline-block; transform-origin: 50% 100%; will-change: transform; }
+.slot .meta { font-size: 2.2vh; color: var(--muted); }
+.slot .leaf { position: absolute; top: 2vh; left: 2vh; width: 3vh; height: 3vh; border-radius: 0 60% 0 60%; }
+.slot .crown { position: absolute; top: 1.6vh; right: 2vh; font-size: 2vh; color: var(--honey-deep); font-weight: 700; }
+.hostnote { font-size: 2.6vh; color: var(--muted); margin: 2.5vh 0 0; }
+.devbots { margin-top: 2vh; display: flex; gap: 1vw; align-items: center; font-size: 2.2vh; color: var(--muted); }
+.chip { font: inherit; font-size: 2.2vh; border: 0.25vh solid var(--line); background: #fff; border-radius: 99vh; padding: 0.6vh 1.6vh; color: var(--bark); }
+
+.boing { animation: boing 620ms cubic-bezier(.3,.7,.4,1); }
+@keyframes boing {
+  0%   { transform: translateY(0) scale(1, 1); }
+  14%  { transform: translateY(0) scale(1.22, 0.78); }
+  38%  { transform: translateY(-45%) scale(0.86, 1.16); }
+  58%  { transform: translateY(0) scale(1.14, 0.86); }
+  74%  { transform: translateY(-8%) scale(0.97, 1.04); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* ---------- how to play ---------- */
+.howto { height: 86vh; padding: 5vh 6vw 0; display: flex; flex-direction: column; align-items: center; }
+.howto h2 { font-size: 5vh; margin: 0 0 3vh; color: var(--sage-deep); }
+.panels { flex: 1; width: 100%; display: flex; justify-content: center; }
+.panel { display: none; width: 70vw; background: var(--paper); border-radius: 4vh; box-shadow: var(--shadow); border: 0.3vh solid var(--line);
+         padding: 4vh 5vw; align-items: center; gap: 4vw; }
+.panel.on { display: flex; animation: panelIn 500ms cubic-bezier(.3,.7,.4,1); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(3vh) scale(0.97); } to { opacity: 1; transform: none; } }
+.panel .pic { flex: 0 0 26vw; height: 40vh; position: relative; }
+.panel h3 { font-size: 5vh; margin: 0 0 2vh; }
+.panel p { font-size: 3vh; line-height: 1.35; margin: 0 0 1.4vh; }
+.panel .num { display: inline-block; width: 5vh; height: 5vh; line-height: 5vh; text-align: center; border-radius: 50%;
+              background: var(--sage); color: #fff; font-family: "Fredoka", sans-serif; font-size: 3vh; margin-bottom: 1.5vh; }
+.dots { display: flex; gap: 1.2vh; margin-top: 2vh; }
+.dots span { width: 1.4vh; height: 1.4vh; border-radius: 50%; background: var(--line); }
+.dots span.on { background: var(--sage-deep); }
+/* panel illustrations */
+.pic .phone { position: absolute; left: 2vw; top: 2vh; width: 12vw; height: 34vh; border-radius: 2.4vh; background: #fff;
+              border: 0.5vh solid var(--bark); padding: 1.5vh; display: grid; grid-template-columns: 1fr 1fr; gap: 1vh; align-content: end; }
+.pic .phone .mini { height: 9vh; border-radius: 1vh; background: var(--cream); border: 0.25vh solid var(--line); }
+.pic .phone .mini.sel { border-color: var(--sage-deep); transform: translateY(-1vh); }
+.pic .miniplot { position: absolute; right: 1vw; top: 6vh; display: grid; grid-template-columns: repeat(2, 6vh); gap: 0.8vh; }
+.pic .miniplot div { height: 6vh; border-radius: 1vh; background: var(--cream-deep); border: 0.25vh dashed #d9ccb0; }
+.pic .miniplot div.glow { background: #fff; border: 0.3vh solid var(--sage-deep); }
+.pic .arrow { position: absolute; font-size: 6vh; color: var(--sage-deep); font-family: "Fredoka", sans-serif; }
+.pic .hand { position: absolute; width: 9vw; height: 9vw; border-radius: 50%; background: var(--cream-deep); border: 0.4vh solid var(--line);
+             display: flex; align-items: center; justify-content: center; font-family: "Fredoka", sans-serif; font-size: 2.6vh; }
+.pic .bigicon { position: absolute; width: 11vw; height: 11vw; }
+.pic .plus { position: absolute; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 4vh; color: var(--sage-deep); }
+
+/* ---------- game ---------- */
+.game { height: 88vh; display: flex; flex-direction: column; position: relative; }
+.top { display: flex; align-items: center; gap: 2.5vw; padding: 3vh 4vw 0; height: 15vh; }
+.brand { font-size: 4.2vh; font-weight: 600; color: var(--sage-deep); }
+.seasonpill { font-size: 3.2vh; font-weight: 600; padding: 0.8vh 2.4vh; border-radius: 99vh; background: var(--accent); color: #fff; white-space: nowrap; }
+.goal { margin-left: auto; display: flex; align-items: center; gap: 1.4vh; background: var(--paper); border: 0.3vh solid var(--line);
+        border-radius: 2vh; padding: 1vh 2vh; box-shadow: var(--shadow); max-width: 52vw; }
+.goal .art { width: 6vh; height: 6vh; flex: 0 0 auto; }
+.goal .gtitle { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 2.8vh; }
+.goal .gtext { font-size: 2.3vh; color: var(--muted); }
+.goal .gprize { font-family: "Fredoka", sans-serif; font-size: 2.6vh; color: var(--accent-deep); white-space: nowrap; margin-left: 1vh; }
+.goal.new { animation: goalIn 900ms cubic-bezier(.3,.7,.4,1); }
+@keyframes goalIn { 0% { transform: translateY(-4vh) scale(0.9); opacity: 0; } 60% { transform: translateY(0.6vh) scale(1.03); opacity: 1; } 100% { transform: none; } }
+
+.banner { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%); z-index: 5; background: var(--paper);
+          border: 0.3vh solid var(--line); border-radius: 99vh; padding: 1vh 4vh; font-size: 3.4vh; font-weight: 600;
+          box-shadow: var(--shadow); white-space: nowrap; }
+.banner.bannerin { animation: bannerIn 600ms cubic-bezier(.3,.7,.4,1); }
+@keyframes bannerIn { from { opacity: 0; transform: translate(-50%, -2vh) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.gardens { flex: 1; display: flex; justify-content: center; align-items: center; gap: 2.4vw; padding: 1vh 3vw 0; }
+.garden { background: var(--paper); border: 0.3vh solid var(--line); border-radius: 2.4vh; padding: 1.2vh 1.2vh 1vh;
+          box-shadow: var(--shadow); position: relative; transform-origin: 50% 40%; transition: transform 900ms cubic-bezier(.3,.7,.4,1); }
+.ghead { display: flex; align-items: center; gap: 0.8vh; margin: 0 0.4vh 1vh; height: 4.4vh; }
+.ghead .leaf { width: 2.4vh; height: 2.4vh; border-radius: 0 60% 0 60%; flex: 0 0 auto; }
+.ghead .gname { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ghead .ribbons { display: flex; gap: 0.2vh; }
+.ghead .ribbons .art { width: 3.6vh; height: 3.6vh; }
+.ghead .gscore { margin-left: auto; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3.4vh; color: var(--accent-deep); }
+.grid { display: grid; grid-template-columns: repeat(4, var(--cell, 9vh)); grid-auto-rows: var(--cell, 9vh); gap: 0.6vh; }
+.plot { position: relative; border-radius: 1.2vh; background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
+.plot.filled { background: #fff; border: 0.25vh solid var(--line); }
+.plot.lift { z-index: 3; }
+.pcard { position: absolute; inset: 6%; }
+.pcard .face { position: absolute; inset: 0; }
+.pcard .back { opacity: 0; }
+.gstatus { text-align: center; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; white-space: nowrap; }
+.gstatus.ready { color: var(--sage-deep); font-weight: 700; }
+.gstatus.missing { color: var(--berry); font-weight: 700; }
+.dotty span { animation: dot 1400ms infinite both; }
+.dotty span:nth-child(2) { animation-delay: 200ms; }
+.dotty span:nth-child(3) { animation-delay: 400ms; }
+@keyframes dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* Reveal: card back flips (scaleX), floats down into the plot, lands with squash-and-stretch. */
+.pcard.arrive { animation: arrive 1050ms cubic-bezier(.3,.7,.4,1) both; animation-delay: var(--d, 0ms); }
+.pcard.arrive .back { animation: backface 1050ms both; animation-delay: var(--d, 0ms); }
+.pcard.arrive .front { animation: frontface 1050ms both; animation-delay: var(--d, 0ms); }
+@keyframes arrive {
+  0%   { opacity: 0; transform: translateY(-130%) scale(0.8, 0.8); }
+  10%  { opacity: 1; transform: translateY(-130%) scale(1, 1); }
+  24%  { transform: translateY(-130%) scale(0.04, 1); }
+  38%  { transform: translateY(-130%) scale(1, 1); }
+  68%  { transform: translateY(0) scale(1.16, 0.84); }
+  82%  { transform: translateY(-7%) scale(0.95, 1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+@keyframes backface { 0%, 23.9% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes frontface { 0%, 23.9% { opacity: 0; } 24%, 100% { opacity: 1; } }
+.pop { position: absolute; left: 50%; top: 0; z-index: 4; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3.4vh;
+       color: #fff; background: var(--sage-deep); border-radius: 99vh; padding: 0.2vh 1.2vh; white-space: nowrap;
+       opacity: 0; animation: popup 1500ms cubic-bezier(.3,.7,.4,1) both; animation-delay: var(--d, 0ms); }
+.pop.zero { background: var(--muted); }
+.pop.neg { background: var(--berry); }
+@keyframes popup {
+  0%   { opacity: 0; transform: translate(-50%, 10%) scale(0.5); }
+  18%  { opacity: 1; transform: translate(-50%, -30%) scale(1.15); }
+  30%  { transform: translate(-50%, -30%) scale(1); }
+  75%  { opacity: 1; transform: translate(-50%, -70%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -100%) scale(0.95); }
+}
+
+/* Season tally + goal ribbon */
+.tally { display: flex; justify-content: center; gap: 1.6vh; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; align-items: center; }
+.tally b { color: var(--bark); font-family: "Fredoka", sans-serif; }
+.ribbonwin { position: absolute; right: -2vh; top: -3vh; width: 8vh; height: 8vh; z-index: 4; animation: ribbonIn 900ms cubic-bezier(.3,.7,.4,1) both; animation-delay: 600ms; }
+@keyframes ribbonIn { 0% { opacity: 0; transform: scale(0.3) rotate(-30deg); } 60% { opacity: 1; transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* Harvest Festival */
+.gardens.festival .garden { transform: scale(1.05); }
+.gardens.festival .garden.winner { transform: scale(1.1); }
+.rosette { position: absolute; right: -3vh; top: -5vh; width: 13vh; height: 13vh; z-index: 4; animation: ribbonIn 1100ms cubic-bezier(.3,.7,.4,1) both; animation-delay: 1800ms; }
+.statline { text-align: center; font-size: 2.4vh; color: var(--bark); margin-top: 0.6vh; height: 3.2vh; white-space: nowrap; opacity: 0;
+            animation: fadeUp 700ms ease both; animation-delay: 2200ms; }
+.rank { font-family: "Fredoka", sans-serif; font-size: 2.4vh; color: var(--muted); margin-right: 0.6vh; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(1vh); } to { opacity: 1; transform: none; } }
+
+/* ---------- footer ---------- */
+.foot { position: fixed; left: 4vw; right: 4vw; bottom: 2.4vh; height: 8vh; display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+.hint { font-size: 2.8vh; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buttons { display: flex; gap: 1.6vw; align-items: center; }
+.btn { font-family: "Fredoka", sans-serif; font-size: 3.4vh; font-weight: 600; padding: 1.1vh 4.4vh; border-radius: 99vh; border: 0;
+       outline: none; transition: transform 120ms; }
+.btn.primary { background: var(--sage); color: #fff; box-shadow: 0 0.6vh 0 var(--sage-deep); }
+.btn.primary.dim { background: #b9c7b6; box-shadow: 0 0.6vh 0 #98a895; }
+.btn.secondary { background: #fff; color: var(--bark); box-shadow: 0 0.6vh 0 var(--line); }
+.btn.icon { background: #fff; color: var(--bark); box-shadow: 0 0.6vh 0 var(--line); padding: 1.1vh 2.4vh; }
+.btn.icon.muted { opacity: 0.5; text-decoration: line-through; }
+/* Big obvious focus ring for the d-pad */
+.btn:focus { box-shadow: 0 0.6vh 0 rgba(0,0,0,0.15), 0 0 0 0.8vh var(--cream), 0 0 0 1.5vh var(--bark); }
+.btn:active { transform: translateY(0.4vh); }
+.nudge { animation: nudge 360ms; }
+@keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1vh); } 75% { transform: translateX(1vh); } }
+.net { position: fixed; right: 2vw; top: 1.2vh; font-size: 1.8vh; color: var(--muted); }
+.roomtag { margin-right: 1.4vh; font-family: "Fredoka", sans-serif; }

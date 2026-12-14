@@ -14,11 +14,12 @@
     font: inherit; font-size: 14px; color: var(--bark); background: #fff;
     border: 2px solid #e3d8bf; border-radius: 99px; padding: 4px 12px; text-decoration: none;
   }
-  .grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: start; }
+  .grid { display: grid; grid-template-columns: minmax(560px, 1fr) 375px 375px; gap: 12px; align-items: start; overflow-x: auto; }
   .pane { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
   .pane .cap { font-size: 13px; color: var(--muted); padding: 6px 10px; }
   .tv { aspect-ratio: 16 / 9; width: 100%; border: 0; display: block; }
-  .phone { width: 100%; height: 640px; border: 0; display: block; }
+  .phone { width: 100%; height: 760px; border: 0; display: block; }
+  .tip { font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -27,6 +28,8 @@
   <span id="info"></span>
   <button id="reshuffle">New room</button>
   <a id="tabs" href="#">Open as separate tabs instead</a>
+  <a href="#" id="withBots">TV + 2 bots + 1 phone</a>
+  <span class="tip">Bot buttons are on the TV lobby. Add <code>?new=1</code> to host.html for a fresh room.</span>
 </header>
 <div class="grid">
   <div class="pane"><div class="cap">TV (host.html)</div><iframe class="tv" id="host"></iframe></div>
@@ -36,9 +39,10 @@
 <script src="common.js"></script>
 <script>
   // Pins a room code so the "phones" know where to go before the TV opens.
-  var code = HEDGEROW.normalizeCode(HEDGEROW.params().room) || HEDGEROW.randomCode();
+  var P = HEDGEROW.params();
+  var code = HEDGEROW.normalizeCode(P.room) || HEDGEROW.randomCode();
   var urls = {
-    host: 'host.html?room=' + code,
+    host: 'host.html?dev=1&room=' + code + (P.bots ? '&bots=' + P.bots : ''),
     p1: 'play.html?room=' + code + '&name=Fern&slot=1',
     p2: 'play.html?room=' + code + '&name=Bramble&slot=2'
   };
@@ -47,8 +51,10 @@
   // Give the TV a moment to claim the room ID first (phones retry anyway).
   setTimeout(function () {
     document.getElementById('p1').src = urls.p1;
-    document.getElementById('p2').src = urls.p2;
+    if (P.bots) document.getElementById('p2').parentNode.style.display = 'none';
+    else document.getElementById('p2').src = urls.p2;
   }, 1500);
+  document.getElementById('withBots').onclick = function (e) { e.preventDefault(); location.href = 'dev.html?bots=greedy,random'; };
   document.getElementById('reshuffle').onclick = function () { location.href = 'dev.html'; };
   document.getElementById('tabs').onclick = function (e) {
     e.preventDefault();
