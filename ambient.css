@@ -95,3 +95,30 @@
 
 /* Lite: fewer things, nothing large moves. */
 .fx-lite .ray { display: none; }
+
+/* Season gust: a soft tinted band sweeps across with the blossoms / leaves. */
+.gust { position: absolute; top: -10vh; left: -60vw; width: 55vw; height: 120vh; opacity: 0; transform: skewX(-12deg);
+        animation: gust 2300ms cubic-bezier(.45,.1,.5,1) both; }
+.g-blossom { background: linear-gradient(90deg, rgba(255,240,200,0), rgba(255,236,190,0.45), rgba(255,240,200,0)); }
+.g-leaf    { background: linear-gradient(90deg, rgba(240,190,140,0), rgba(236,180,130,0.42), rgba(240,190,140,0)); }
+.g-petal   { background: linear-gradient(90deg, rgba(246,205,210,0), rgba(246,205,210,0.45), rgba(246,205,210,0)); }
+@keyframes gust { 0% { opacity: 0; transform: translateX(0) skewX(-12deg); } 20% { opacity: 1; } 80% { opacity: 1; }
+                  100% { opacity: 0; transform: translateX(175vw) skewX(-12deg); } }
+
+/* Harvest Festival dressing (behind the boards). */
+.festdeco { position: absolute; inset: 0; }
+.bunting { position: absolute; left: 0; right: 0; top: 0; height: 10vh; animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both; }
+.bunting svg { width: 100%; height: 100%; display: block; }
+@keyframes buntingIn { from { transform: translateY(-110%); } to { transform: translateY(0); } }
+.flantern { position: absolute; width: 3.2vh; height: 5.6vh; margin-left: -1.6vh; transform-origin: 50% 0;
+            animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both, lsway 3.4s ease-in-out 1.2s infinite alternate; }
+.flantern svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.flantern .lg { opacity: 0; animation: lightUp 700ms ease-out both; animation-delay: var(--ld, 1200ms); }
+@keyframes lightUp { 0% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: 0.7; } 100% { opacity: 1; } }
+@keyframes lsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.confetti { position: absolute; top: -5vh; opacity: 0; animation: confetti 4.6s cubic-bezier(.3,.2,.6,1) both; }
+@keyframes confetti { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 8% { opacity: 1; } 85% { opacity: 1; }
+                      100% { opacity: 0; transform: translate3d(var(--dx, 0), 108vh, 0) rotate(var(--rot, 360deg)); } }
+.fx-lite .flantern { animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both; }
+/* The festival dressing is part of the celebration, so it keeps moving while ambient life is quiet. */
+.fx-quiet .festdeco, .fx-quiet .festdeco * { animation-play-state: running !important; }

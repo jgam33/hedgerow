@@ -210,7 +210,11 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 /* Harvest Festival */
 .gardens.festival .garden { transform: scale(1.03); }
 .gardens.festival .garden.winner { transform: scale(1.07); }
-.rosette { position: absolute; left: calc(50% - 5.5vh); top: -8.5vh; width: 11vh; height: 11vh; z-index: 4; animation: ribbonIn 1100ms cubic-bezier(.3,.7,.4,1) backwards; animation-delay: 1800ms; }
+.rosette { position: absolute; left: calc(50% - 4.5vh); top: -5vh; width: 9vh; height: 9vh; z-index: 4; transform-origin: 50% 20%;
+           animation: rosetteIn 1300ms cubic-bezier(.3,.7,.4,1) backwards, rosetteSwing 3s ease-in-out 3.2s infinite alternate; animation-delay: 1800ms, 3200ms; }
+@keyframes rosetteIn { 0% { opacity: 0; transform: translateY(-14vh) scale(0.5) rotate(-20deg); } 45% { opacity: 1; transform: translateY(0) scale(1.15, 0.85) rotate(4deg); }
+                       62% { transform: translateY(-3vh) scale(0.95, 1.06) rotate(-3deg); } 78% { transform: translateY(0) scale(1.05, 0.95); } 100% { transform: none; } }
+@keyframes rosetteSwing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .statline { text-align: center; font-size: 2.4vh; color: var(--bark); margin-top: 0.6vh; height: 3.2vh; white-space: nowrap;
             animation: fadeUp 700ms ease backwards; animation-delay: 2200ms; }
 .rank { font-family: "Fredoka", sans-serif; font-size: 2.4vh; color: var(--muted); margin-right: 0.6vh; }

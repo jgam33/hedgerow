@@ -421,7 +421,41 @@ var HAmbient = (function () {
     document.documentElement.classList.toggle('fx-quiet', quiet);
     if (quiet && ms) quietTimer = setTimeout(function () { setQuiet(false); }, ms);
   }
+  // Harvest Festival dressing: bunting drops in, lanterns light one by one, confetti petals fall.
+  var deco = null;
+  function festivalDeco(on) {
+    if (!on) { if (deco && deco.parentNode) deco.parentNode.removeChild(deco); deco = null; return; }
+    if (deco || !back || phone) return;
+    deco = el('festdeco', '', back);
+    var flags = '', cols = ['#e6a6aa', '#f2cd63', '#8fae8b', '#a9cbe0', '#e58d4f', '#c8b6e2'], n = 26;
+    for (var i = 0; i < n; i++) {
+      var x = (i + 0.5) / n * 1000, sw = Math.floor(i / (n / 2)), lx = (x - sw * 500) / 500, y = 14 + Math.sin(lx * Math.PI) * 34;
+      flags += '<path d="M' + (x - 14).toFixed(0) + ' ' + (y - 2).toFixed(0) + ' L' + (x + 14).toFixed(0) + ' ' + (y + 1).toFixed(0) + ' L' + x.toFixed(0) + ' ' + (y + 30).toFixed(0) + 'Z" fill="' + cols[i % cols.length] + '" stroke="#5b4636" stroke-width="2" stroke-linejoin="round"/>';
+    }
+    var bunting = el('bunting', '<svg viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 10 Q250 66 500 10 Q750 66 1000 10" fill="none" stroke="#8a6a4e" stroke-width="3"/>' + flags + '</svg>', deco);
+    var LANT = '<svg viewBox="0 0 40 70"><circle class="lg" cx="20" cy="40" r="19" fill="#ffe3a0" opacity=".9"/>' +
+      '<path d="M20 0 V14" stroke="#5b4636" stroke-width="2"/><path d="M10 22 L20 14 L30 22Z" fill="#6c665c" stroke="#5b4636" stroke-width="2"/>' +
+      '<rect x="11" y="22" width="18" height="26" rx="4" fill="#f3e6c4" stroke="#5b4636" stroke-width="2"/>' +
+      '<rect class="lg" x="13" y="24" width="14" height="22" rx="3" fill="#ffd36b"/>' +
+      '<path d="M8 48 H32 L29 54 H11Z" fill="#6c665c" stroke="#5b4636" stroke-width="2"/></svg>';
+    [0.12, 0.27, 0.38, 0.62, 0.73, 0.88].forEach(function (fx, i) {
+      var sw = fx < 0.5 ? 0 : 1, lx = (fx - sw * 0.5) / 0.5, y = (10 + Math.sin(lx * Math.PI) * 50) / 80;
+      var l = el('flantern', LANT, deco);
+      l.style.left = (fx * 100) + 'vw'; l.style.top = (y * 9) + 'vh';
+      l.style.setProperty('--ld', (1200 + i * 280) + 'ms');
+    });
+    var nconf = tier === 'lite' ? 8 : 18;
+    for (var c = 0; c < nconf; c++) {
+      var p = el('confetti', PART[c % 3 === 0 ? 'blossom' : 'petal'](), deco);
+      var s = rnd(1.8, 3.2) * vh;
+      p.style.width = s + 'px'; p.style.height = s + 'px'; p.style.left = rnd(0, 98) + 'vw';
+      p.style.setProperty('--dx', rnd(-12, 12) + 'vw'); p.style.setProperty('--rot', rnd(-540, 540) + 'deg');
+      p.style.animationDelay = rnd(600, 2600) + 'ms'; p.style.animationDuration = rnd(3600, 5600) + 'ms';
+    }
+  }
+
   function setFestival(on, winner) {
+    festivalDeco(!!on);
     festivalOn = !!on; winnerEl = on ? winner : null;
     critters.forEach(function (c) { if (c.newPath && c.kind !== 'dragon') { c.wait = Math.min(c.wait, rnd(0, 1.5)); c.newPath({ x: c.x, y: c.y }); } });
   }
@@ -429,6 +463,10 @@ var HAmbient = (function () {
   // One-off sweep across the whole screen when the season turns (blossoms / leaves).
   function sweep(kind, n) {
     if (!top) return;
+    if (tier !== 'lite') {
+      var g = el('gust g-' + kind, '', top);
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 2600);
+    }
     n = n || (tier === 'lite' ? 7 : 14);
     for (var i = 0; i < n; i++) {
       var p = el('sweep', PART[kind](), top);
