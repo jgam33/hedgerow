@@ -119,11 +119,11 @@
 
 /* Harvest Festival dressing (behind the boards). */
 .festdeco { position: absolute; inset: 0; }
-.bunting { position: absolute; left: 0; right: 0; top: 0; height: 10vh; animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both; }
+.bunting { position: absolute; left: 0; right: 0; top: 0; height: 12vh; animation: stringIn 1200ms cubic-bezier(.3,.7,.4,1.15) both; }
 .bunting svg { width: 100%; height: 100%; display: block; }
 @keyframes buntingIn { from { transform: translateY(-110%); } to { transform: translateY(0); } }
-.flantern { position: absolute; width: 3.2vh; height: 5.6vh; margin-left: -1.6vh; transform-origin: 50% 0;
-            animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both, lsway 3.4s ease-in-out 1.2s infinite alternate; }
+.flantern { position: absolute; width: 5.4vh; height: 9.4vh; margin-left: -2.7vh; transform-origin: 50% 0;
+            animation: stringIn 1200ms cubic-bezier(.3,.7,.4,1.15) both, lsway 3.4s ease-in-out 1.4s infinite alternate; animation-delay: calc(var(--li, 0) * 40ms), 1.4s; }
 .flantern svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .flantern .lg { opacity: 0; animation: lightUp 700ms ease-out both; animation-delay: var(--ld, 1200ms); }
 @keyframes lightUp { 0% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: 0.7; } 100% { opacity: 1; } }
@@ -131,7 +131,7 @@
 .confetti { position: absolute; top: -5vh; opacity: 0; animation: confetti 4.6s cubic-bezier(.3,.2,.6,1) both; }
 @keyframes confetti { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 8% { opacity: 1; } 85% { opacity: 1; }
                       100% { opacity: 0; transform: translate3d(var(--dx, 0), 108vh, 0) rotate(var(--rot, 360deg)); } }
-.fx-lite .flantern { animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both; }
+.fx-lite .flantern { animation: stringIn 1200ms cubic-bezier(.3,.7,.4,1.15) both; }
 /* The festival dressing is part of the celebration, so it keeps moving while ambient life is quiet. */
 .fx-quiet .festdeco, .fx-quiet .festdeco * { animation-play-state: running !important; }
 
@@ -207,7 +207,57 @@
 
 /* Cards notice critters: flowers lean toward them, the hedgehog perks up and looks over. */
 .pcard .front { transform-origin: 50% 100%; transition: transform 900ms cubic-bezier(.3,.7,.4,1); }
-.pcard.lean-l .front { transform: rotate(-6deg); }
-.pcard.lean-r .front { transform: rotate(6deg); }
+.pcard.lean-l .front { transform: rotate(-4.5deg); }
+.pcard.lean-r .front { transform: rotate(4.5deg); }
 .pcard.look-l .front { transform: translateY(-6%) rotate(-5deg); }
 .pcard.look-r .front { transform: translateY(-6%) rotate(5deg); }
+
+/* The lantern string and bunting sweep in from the left. */
+@keyframes stringIn { 0% { transform: translateX(-110vw) rotate(-6deg); } 70% { transform: translateX(2vw) rotate(2deg); } 100% { transform: none; } }
+
+/* ---------- season transition scenes ---------- */
+.scene-tr { position: absolute; inset: 0; pointer-events: none; }
+.trwash { position: absolute; inset: 0; opacity: 0; animation: trwash 2300ms ease-in-out both; }
+.tr-storm .trwash { background: radial-gradient(ellipse at 30% 40%, rgba(255, 220, 228, 0.7), rgba(246, 180, 196, 0.35) 70%); }
+.tr-sunflowers .trwash { background: linear-gradient(0deg, rgba(255, 214, 90, 0.55), rgba(255, 236, 160, 0.15) 70%); }
+.tr-tornado .trwash { background: radial-gradient(ellipse at 50% 60%, rgba(240, 170, 100, 0.45), rgba(200, 110, 60, 0.3) 75%); }
+@keyframes trwash { 0% { opacity: 0; } 25% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.tr-storm .sweep { left: -10vw; }
+.sflower { position: absolute; bottom: -2vh; transform-origin: 50% 100%; transform: scaleY(0); animation: sflower 2300ms cubic-bezier(.3,.7,.4,1.2) both; }
+.sflower svg { display: block; width: 100%; height: 100%; }
+@keyframes sflower { 0% { transform: translateY(10%) scale(0.2, 0); } 30% { transform: scale(1.08, 1.12); } 42% { transform: scale(0.96, 0.95); }
+                     52% { transform: rotate(-4deg); } 66% { transform: rotate(4deg); } 80% { transform: none; opacity: 1; } 100% { transform: translateY(60%) scale(0.9, 0.6); opacity: 0; } }
+.twister { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; animation: twister 2400ms cubic-bezier(.4,.1,.5,1) both; }
+@keyframes twister { 0% { transform: translateX(-30vw); } 100% { transform: translateX(130vw); } }
+.trow { position: absolute; left: 0; }
+.funnel { position: absolute; left: -32vh; top: -4vh; width: 64vh; height: 104vh; animation: funnel 2400ms ease-in-out both; }
+.funnel svg { display: block; width: 100%; height: 100%; }
+@keyframes funnel { 0% { opacity: 0; } 20%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.tleaf { position: absolute; left: 0; top: 0; animation: swirl 600ms ease-in-out infinite alternate; }
+.tleaf svg { display: block; width: 100%; height: 100%; }
+@keyframes swirl { 0% { transform: translateX(calc(var(--r) * -1)) scale(0.6) rotate(-80deg); opacity: 0.7; }
+                   50% { transform: translateX(0) scale(1.15) rotate(40deg); opacity: 1; }
+                   100% { transform: translateX(var(--r)) scale(0.6) rotate(160deg); opacity: 0.7; } }
+
+/* ---------- festival extras ---------- */
+.firework { position: absolute; width: 0; height: 0; }
+.fwbit { position: absolute; left: -2.6vh; top: -2.6vh; width: 5.2vh; height: 5.2vh; opacity: 0; animation: fwbit 2300ms cubic-bezier(.1,.7,.3,1) both; }
+.fwbit svg { display: block; width: 100%; height: 100%; }
+@keyframes fwbit { 0% { opacity: 1; transform: translate(0, 0) scale(0.3) rotate(0); } 60% { opacity: 1; }
+                   100% { opacity: 0; transform: translate(var(--fx), calc(var(--fy) + 6vh)) scale(1) rotate(var(--fr)); } }
+.winglow { position: absolute; border-radius: 50%; opacity: 0; animation: winglowIn 1200ms ease-out 1.6s both, winglow 2.6s ease-in-out 2.8s infinite alternate;
+           background: radial-gradient(ellipse, rgba(255, 244, 170, 1) 0%, rgba(255, 220, 110, 0.85) 40%, rgba(255, 200, 90, 0.35) 58%, rgba(255, 200, 90, 0) 72%); }
+@keyframes winglowIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes winglow { from { opacity: 1; transform: none; } to { opacity: 0.65; transform: scale(1.06); } }
+.sprout { position: absolute; transform-origin: 50% 0; opacity: 0; animation: sprout 900ms cubic-bezier(.3,.7,.4,1.3) both; z-index: 31; }
+.sprout svg { display: block; width: 100%; height: 100%; }
+@keyframes sprout { 0% { opacity: 0; transform: scale(0.2, 0); } 60% { opacity: 1; transform: scale(1.1, 1.15); } 100% { opacity: 1; transform: none; } }
+.parade { position: absolute; left: 0; top: 79vh; height: 12vh; width: 1px; animation: parade 14s linear 3s both; }
+@keyframes parade { from { transform: translateX(-10vw); } to { transform: translateX(170vw); } }
+.marcher { position: absolute; top: 0; width: 12vh; height: 12vh; }
+.marcher .mb { width: 100%; height: 100%; animation: march 520ms ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.marcher svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.marcher.m3 { width: 15vh; height: 9vh; top: 3vh; }
+.marcher.m4 { width: 8vh; height: 6vh; top: -3vh; }
+@keyframes march { from { transform: translateY(0) rotate(-5deg) scale(1.04, 0.96); } to { transform: translateY(-22%) rotate(5deg); } }
+.fx-quiet .scene-tr, .fx-quiet .scene-tr * { animation-play-state: running !important; }

@@ -601,7 +601,7 @@ var HAmbient = (function () {
       var sw = fx < 0.5 ? 0 : 1, lx = (fx - sw * 0.5) / 0.5, y = (10 + Math.sin(lx * Math.PI) * 50) / 80;
       var l = el('flantern', LANT, deco);
       l.style.left = (fx * 100) + 'vw'; l.style.top = (y * 9) + 'vh';
-      l.style.setProperty('--ld', (1200 + i * 280) + 'ms');
+      l.style.setProperty('--ld', (1300 + i * 280) + 'ms'); l.style.setProperty('--li', i);
     });
     var nconf = tier === 'lite' ? 8 : 18;
     for (var c = 0; c < nconf; c++) {
@@ -614,7 +614,10 @@ var HAmbient = (function () {
   }
 
   function setFestival(on, winner) {
+    if (!on && deco) { if (deco.glow && deco.glow.parentNode) deco.glow.parentNode.removeChild(deco.glow); (deco.sprouts || []).forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); }); }
+    var fresh = on && !deco;
     festivalDeco(!!on);
+    if (fresh) festivalExtras(winner);
     festivalOn = !!on; winnerEl = on ? winner : null;
     critters.forEach(function (c) { if (c.newPath && c.kind !== 'dragon') { c.wait = Math.min(c.wait, rnd(0, 1.5)); c.newPath({ x: c.x, y: c.y }); } });
   }
@@ -638,6 +641,90 @@ var HAmbient = (function () {
       p.style.animationDuration = rnd(2000, 2900) + 'ms';
       (function (p) { setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 4000); })(p);
     }
+  }
+
+  // ---------- season transition scenes (~2 s, full screen, top layer) ----------
+  var SUNFLOWER = '<svg viewBox="0 0 60 120"><path d="M30 120 V48" stroke="#4f8a43" stroke-width="6"/>' +
+    '<path d="M30 92 C18 90 10 80 8 70 C20 70 28 78 30 92Z M30 78 C42 76 50 66 52 56 C40 56 32 64 30 78Z" fill="#6aa85a" stroke="' + INK + '" stroke-width="2"/>' +
+    '<g>' + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a) { return '<ellipse cx="30" cy="18" rx="6" ry="13" fill="#f6c431" stroke="' + INK + '" stroke-width="1.6" transform="rotate(' + a + ' 30 32)"/>'; }).join('') + '</g>' +
+    '<circle cx="30" cy="32" r="11" fill="#7a4a26" stroke="' + INK + '" stroke-width="2"/><circle cx="27" cy="29" r="3" fill="#a86a3a"/></svg>';
+  function transition(kind) {
+    if (!top || phone) return;
+    var lite = tier === 'lite', box = el('scene-tr tr-' + kind, '', top), i, p, s;
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2900);
+    if (kind === 'storm') {
+      el('trwash', '', box);
+      for (i = 0; i < (lite ? 16 : 44); i++) {
+        p = el('sweep', PART[i % 3 ? 'blossom' : 'petal'](), box); s = rnd(4, 12) * vh;
+        p.style.width = s + 'px'; p.style.height = s + 'px'; p.style.top = rnd(-10, 100) + 'vh';
+        p.style.setProperty('--dy', rnd(-20, 30) + 'vh'); p.style.setProperty('--rot', rnd(300, 900) + 'deg');
+        p.style.animationDelay = rnd(0, 800) + 'ms'; p.style.animationDuration = rnd(1300, 2000) + 'ms';
+      }
+    } else if (kind === 'sunflowers') {
+      el('trwash', '', box);
+      var n = lite ? 7 : 13;
+      for (i = 0; i < n; i++) {
+        p = el('sflower', SUNFLOWER, box); s = rnd(26, 38);
+        p.style.left = ((i + 0.5) / n * 100 - 4) + 'vw'; p.style.height = s + 'vh'; p.style.width = s / 2 + 'vh';
+        p.style.animationDelay = (i * 70) + 'ms';
+      }
+      for (i = 0; i < (lite ? 6 : 14); i++) {
+        p = el('confetti', PART.petal().replace(/#f[0-9a-f]{5}/g, '#f6c431'), box); s = rnd(2, 3.5) * vh;
+        p.style.width = s + 'px'; p.style.height = s + 'px'; p.style.left = rnd(0, 98) + 'vw';
+        p.style.setProperty('--dx', rnd(-10, 10) + 'vw'); p.style.setProperty('--rot', rnd(-540, 540) + 'deg');
+        p.style.animationDelay = rnd(200, 900) + 'ms'; p.style.animationDuration = '2000ms';
+      }
+    } else if (kind === 'tornado') {
+      el('trwash', '', box);
+      var tw = el('twister', '<div class="funnel"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M0 0 H100 L58 200 H42Z" fill="rgba(214,150,90,.28)"/>' +
+        '<path d="M8 20 Q50 34 92 20 M16 60 Q50 72 84 60 M26 100 Q50 110 74 100 M34 140 Q50 148 66 140 M40 176 Q50 182 60 176" stroke="rgba(150,90,50,.45)" stroke-width="3" fill="none"/></svg></div>', box);
+      var nl = lite ? 14 : 40;
+      for (i = 0; i < nl; i++) {
+        var h = i / nl, row = el('trow', '', tw), lf = el('tleaf', PART.leaf(), row);
+        row.style.top = (h * 92) + 'vh';
+        row.style.setProperty('--r', (5 + (1 - h) * 30) + 'vh');          // funnel: wide at the top
+        lf.style.animationDelay = -rnd(0, 700) + 'ms'; lf.style.animationDuration = rnd(450, 700) + 'ms';
+        s = rnd(4, 8) * vh; lf.style.width = s + 'px'; lf.style.height = s + 'px';
+      }
+    }
+  }
+
+  // ---------- festival extras: petal fireworks, a glow behind the winner, flowers growing round it, a critter parade ----------
+  function festivalExtras(winner) {
+    if (!deco || phone) return;
+    var lite = tier === 'lite', i, j;
+    var shots = lite ? 3 : 8, cols = ['#f2c4c6', '#f6dd84', '#c8b6e2', '#a9cbe0', '#f6b9a0'];
+    for (i = 0; i < shots; i++) {
+      var fw = el('firework', '', deco);
+      fw.style.left = rnd(8, 92) + 'vw'; fw.style.top = rnd(8, 26) + 'vh';
+      var nb = lite ? 8 : 14, d = 1800 + i * 600 + rnd(0, 300);
+      for (j = 0; j < nb; j++) {
+        var b = el('fwbit', PART.petal().replace(/#f[0-9a-f]{5}/g, cols[(i + j) % cols.length]), fw), a = j / nb * Math.PI * 2;
+        b.style.setProperty('--fx', (Math.cos(a) * rnd(15, 22)).toFixed(1) + 'vh'); b.style.setProperty('--fy', (Math.sin(a) * rnd(15, 22)).toFixed(1) + 'vh');
+        b.style.setProperty('--fr', (a * 57).toFixed(0) + 'deg'); b.style.animationDelay = d + 'ms';
+      }
+    }
+    if (winner) {
+      var r = winner.getBoundingClientRect();
+      var glow = el('winglow', '', fore);
+      glow.style.left = (r.left - 16 * vh) + 'px'; glow.style.top = (r.top - 14 * vh) + 'px';
+      glow.style.width = (r.width + 32 * vh) + 'px'; glow.style.height = (r.height + 28 * vh) + 'px';
+      deco.glow = glow;
+      var nf = lite ? 4 : 8;
+      for (i = 0; i < nf; i++) {
+        var fl = el('sprout', i % 2 ? SUNFLOWER : '<svg viewBox="0 0 40 60"><path d="M20 60 V26" stroke="#4f8a43" stroke-width="4"/>' +
+          [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="20" cy="12" rx="6" ry="8" fill="' + ['#f2a0b0', '#c8a8e8', '#f6dd84'][i % 3] + '" stroke="' + INK + '" stroke-width="1.5" transform="rotate(' + a + ' 20 20)"/>'; }).join('') +
+          '<circle cx="20" cy="20" r="5" fill="#f2c14e" stroke="' + INK + '" stroke-width="1.5"/></svg>', top);
+        var fh = (i % 2 ? 14 : 10) * vh;
+        fl.style.height = fh + 'px'; fl.style.width = fh * (i % 2 ? 0.5 : 0.66) + 'px';
+        fl.style.left = (r.left + (i + 0.5) / nf * r.width - fh * 0.3) + 'px'; fl.style.top = (r.bottom * 1.0 + 0.4 * vh) + 'px';
+        fl.style.animationDelay = (2600 + i * 120) + 'ms';
+        (deco.sprouts = deco.sprouts || []).push(fl);
+      }
+    }
+    // Parade along the hedge: hedgehog, rabbit, fox, snail.
+    var par = el('parade', '', deco), cast = [window.HedgerowArt ? HedgerowArt.icon('hedgehog', '', { frame: false }) : '', RABBIT, FOX, SNAIL, BEE];
+    cast.forEach(function (c, k) { if (!c) return; var m = el('marcher m' + k, '<div class="mb">' + c + '</div>', par); m.style.left = (-k * 17) + 'vh'; m.firstChild.style.animationDelay = (k * 110) + 'ms'; });
   }
 
   function onResize() { W = innerWidth; H = innerHeight; vh = H / 100; obsAt = 0; }
@@ -665,7 +752,7 @@ var HAmbient = (function () {
   return {
     init: init, setSeason: setSeason, setDaylight: setDaylight, setQuiet: setQuiet, setFestival: setFestival,
     sweep: sweep, cycleMode: cycleMode, label: label, setMode: setMode,
-    gust: gust, wake: function () { critters.forEach(function (c) { if (c.kind === 'peek' || c.kind === 'bird') c.wait = 0; }); }, stats: function () { return { mode: mode, tier: tier, measured: measured, critters: critters.length, particles: particles.length, idle: idleActive, quiet: quiet }; },
+    gust: gust, transition: transition, wake: function () { critters.forEach(function (c) { if (c.kind === 'peek' || c.kind === 'bird') c.wait = 0; }); }, stats: function () { return { mode: mode, tier: tier, measured: measured, critters: critters.length, particles: particles.length, idle: idleActive, quiet: quiet }; },
     topLayer: function () { return top; }, budget: budget
   };
 })();

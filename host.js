@@ -575,12 +575,12 @@
     hedgehog: ['#8fb47c', '#b5c9a3', '#e0ac4f'], mushroom: ['#9fbc86', '#d9cbb0', '#cf5f5c']
   };
   function burst(plotEl, fam) {
-    var cols = BURST[fam] || BURST.flower, n = HAmbient.stats().tier === 'lite' ? 4 : 8;
+    var cols = BURST[fam] || BURST.flower, lite = HAmbient.stats().tier === 'lite', n = lite ? 6 : 14;
     var shape = fam === 'flower' ? 'petal' : fam === 'lantern' || fam === 'beehive' ? 'spark' : fam === 'birdbath' ? 'drop' : fam === 'hedgehog' || fam === 'mushroom' ? 'leaf' : 'dirt';
     for (var i = 0; i < n; i++) {
       var b = document.createElement('div');
       b.className = 'bit bit-' + shape;
-      var a = Math.PI * (1.05 + (i / (n - 1)) * 0.9) + (Math.random() - 0.5) * 0.3, r = 0.55 + Math.random() * 0.4;
+      var a = Math.PI * (1.0 + (i / (n - 1)) * 1.0) + (Math.random() - 0.5) * 0.3, r = 0.9 + Math.random() * 0.8;
       b.style.setProperty('--bx', (Math.cos(a) * r * 100).toFixed(0) + '%');
       b.style.setProperty('--by', (Math.sin(a) * r * 100 - 10).toFixed(0) + '%');
       b.style.setProperty('--br', ((Math.random() - 0.5) * 400).toFixed(0) + 'deg');
@@ -588,9 +588,14 @@
       plotEl.appendChild(b);
       (function (b) { setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 900); })(b);
     }
+    var ring = document.createElement('div'); ring.className = 'landring'; plotEl.appendChild(ring);
+    setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 700);
     var pc = plotEl.querySelector('.pcard'); if (pc) pc.classList.add('landed');
+    // Camera-style pulse on the garden being scored.
+    var gd = plotEl.closest('.garden');
+    if (gd) { gd.classList.remove('focus'); void gd.offsetWidth; gd.classList.add('focus'); setTimeout(function () { gd.classList.remove('focus'); }, 760); }
   }
-  function comboTrail(view, k, links) {
+  function comboTrail(view, k, links, gain) {
     var root = view.root, rr = root.getBoundingClientRect();
     var fx = root.querySelector('.fxlayer');
     if (!fx) { fx = document.createElement('div'); fx.className = 'fxlayer'; root.appendChild(fx); }
@@ -598,18 +603,18 @@
     var from = center(k), lite = HAmbient.stats().tier === 'lite';
     HSound.play('combo');
     links.forEach(function (i, li) {
-      var to = center(i), d0 = li * 140, steps = lite ? 3 : 5;
+      var to = center(i), d0 = li * 140, steps = lite ? 4 : 8;
       for (var s = 1; s <= steps; s++) {
         var t = s / (steps + 1), dot = document.createElement('div');
         dot.className = 'trail';
-        dot.style.transform = 'translate3d(' + (from.x + (to.x - from.x) * t).toFixed(1) + 'px,' + (from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 10).toFixed(1) + 'px,0)';
-        dot.style.animationDelay = (d0 + s * 55) + 'ms';
+        dot.style.transform = 'translate3d(' + (from.x + (to.x - from.x) * t).toFixed(1) + 'px,' + (from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 22).toFixed(1) + 'px,0)';
+        dot.style.animationDelay = (d0 + s * 40) + 'ms';
         fx.appendChild(dot);
       }
       var bee = document.createElement('div');
       bee.className = 'trailbee';
       bee.innerHTML = A.icon('bee');
-      var mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2 - 18;
+      var mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2 - 30;
       bee.style.setProperty('--x1', from.x + 'px'); bee.style.setProperty('--y1', from.y + 'px');
       bee.style.setProperty('--xm', mx + 'px'); bee.style.setProperty('--ym', my + 'px');
       bee.style.setProperty('--x2', to.x + 'px'); bee.style.setProperty('--y2', to.y + 'px');
@@ -619,7 +624,22 @@
       var tp = view.plots[i].querySelector('.pcard');
       if (tp) setTimeout(function () { tp.classList.remove('ping'); void tp.offsetWidth; tp.classList.add('ping'); }, d0 + 420);
     });
-    setTimeout(function () { fx.innerHTML = ''; }, 1400 + links.length * 140);
+    // Big combos (+8 or more): a swarm of bees converges on the new card.
+    if (gain >= 8) {
+      var nb = lite ? 3 : 8, gr = root.getBoundingClientRect();
+      for (var b = 0; b < nb; b++) {
+        var sb = document.createElement('div'), ang = (b / nb) * Math.PI * 2 + Math.random() * 0.5;
+        var sx = from.x + Math.cos(ang) * gr.width * 0.75, sy = from.y + Math.sin(ang) * gr.height * 0.6;
+        sb.className = 'trailbee swarm'; sb.innerHTML = A.icon('bee');
+        sb.style.setProperty('--x1', sx + 'px'); sb.style.setProperty('--y1', sy + 'px');
+        sb.style.setProperty('--xm', (sx + from.x) / 2 + (Math.random() - 0.5) * 60 + 'px'); sb.style.setProperty('--ym', (sy + from.y) / 2 - 30 + 'px');
+        sb.style.setProperty('--x2', from.x + (Math.random() - 0.5) * 30 + 'px'); sb.style.setProperty('--y2', from.y + (Math.random() - 0.5) * 30 + 'px');
+        sb.style.setProperty('--fl', sx > from.x ? '-1' : '1');
+        sb.style.animationDelay = (b * 45) + 'ms';
+        fx.appendChild(sb);
+      }
+    }
+    setTimeout(function () { fx.innerHTML = ''; }, 1500 + links.length * 140);
   }
 
   function setBanner(text) {
@@ -687,13 +707,14 @@
           rv.popAt = popAt;
           var gain = rv.item.gain;
           var pop = document.createElement('div');
-          pop.className = 'pop' + (gain === 0 ? ' zero' : gain < 0 ? ' neg' : '');
+          // Colour and size by how big the gain is.
+          pop.className = 'pop' + (gain === 0 ? ' zero' : gain < 0 ? ' neg' : gain >= 10 ? ' g-xl' : gain >= 7 ? ' g-l' : gain >= 4 ? ' g-m' : ' g-s');
           pop.textContent = (gain > 0 ? '+' : '') + gain;
           pop.style.setProperty('--d', popAt + 'ms');
           plotEl.appendChild(pop);
-          (function (plotEl, pop, delay, view, k, links, fam, popAt) {
+          (function (plotEl, pop, delay, view, k, links, fam, popAt, gain) {
             setTimeout(function () { HSound.play('land'); plotEl.classList.remove('pending'); burst(plotEl, fam); }, delay + 690);
-            if (links.length) setTimeout(function () { comboTrail(view, k, links); }, delay + 820);
+            if (links.length) setTimeout(function () { comboTrail(view, k, links, gain); }, delay + 820);
             setTimeout(function () { HSound.play('pop'); }, popAt);
             // Settle the card into its final state even if CSS animations were paused.
             setTimeout(function () {
@@ -701,7 +722,7 @@
               if (pc) { pc.classList.remove('arrive'); var bk = pc.querySelector('.back'); if (bk) bk.parentNode.removeChild(bk); }
             }, delay + 1150);
             setTimeout(function () { plotEl.classList.remove('lift'); if (pop.parentNode) pop.parentNode.removeChild(pop); }, popAt + 1600);
-          })(plotEl, pop, rv.delay, view, k, links, family(cell.card), popAt);
+          })(plotEl, pop, rv.delay, view, k, links, family(cell.card), popAt, gain);
         }
         rendered[k] = id;
       }
@@ -788,7 +809,8 @@
   function ambientScene(g) {
     var ph = g.phase;
     if (ambSeen.season !== g.season) {
-      if (ambSeen.season >= 0 && g.season !== ambSeen.season) { HAmbient.sweep(g.season === 1 ? 'blossom' : g.season === 2 ? 'leaf' : 'petal'); HSound.play('rustle'); }
+      // Leaving a season: a ~2 s full-screen scene (blossom storm after Spring, sunflower wave after Summer).
+      if (ambSeen.season >= 0 && g.season !== ambSeen.season) { HAmbient.transition(g.season === 1 ? 'storm' : 'sunflowers'); HSound.play('rustle'); }
       HSound.setSeason(g.season);
       ambSeen.season = g.season;
       HAmbient.setSeason(g.season);
@@ -799,14 +821,19 @@
     if (ph === 'reveal' && ambSeen.reveal !== rid) { ambSeen.reveal = rid; HAmbient.setQuiet(true, revealDuration()); }
     if (ph !== ambSeen.phase) {
       if (ph === 'seasonEnd') HAmbient.setQuiet(true, 2600);
-      if (ph === 'final') HAmbient.setQuiet(true, 3200);
+      if (ph === 'final') HAmbient.setQuiet(true, 4600);
       if (ph === 'picking') HAmbient.setQuiet(false);
       ambSeen.phase = ph;
     }
     var win = ph === 'final' && g.final ? gv.gardens[g.final.winners[0]].root : null;
     if (!!win !== !!ambSeen.win) {
-      ambSeen.win = win; HAmbient.setFestival(!!win, win);
-      if (win) setTimeout(function () { HSound.play('twinkle'); }, 1200);
+      ambSeen.win = win;
+      if (win) {
+        // Autumn ends with a leaf tornado, then the festival sweeps in.
+        HAmbient.transition('tornado'); HSound.play('rustle');
+        setTimeout(function () { if (ambSeen.win === win) HAmbient.setFestival(true, win); }, 1500);
+        setTimeout(function () { HSound.play('twinkle'); }, 2700);
+      } else HAmbient.setFestival(false);
     }
   }
   function sceneOutsideGame() {
