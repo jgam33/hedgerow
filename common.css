@@ -1,0 +1,40 @@
+/* Hedgerow — shared cozy styling */
+:root {
+  --cream: #fbf6ea;
+  --cream-deep: #f2e9d4;
+  --sage: #8fae8b;
+  --sage-deep: #5f7f5c;
+  --bark: #4a3f35;
+  --muted: #8a7e70;
+  --berry: #c96f6f;
+  --shadow: 0 0.4em 0 rgba(74, 63, 53, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--cream);
+  color: var(--bark);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--muted);
+  margin-right: 0.4em;
+  vertical-align: middle;
+}
+.status-dot.ok { background: var(--sage); }
+.status-dot.warn { background: #e0b25c; }
+.status-dot.bad { background: var(--berry); }

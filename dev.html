@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedgerow — Dev mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { padding: 16px; height: auto; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  header h1 { margin: 0; font-size: 22px; color: var(--sage-deep); }
+  header a, header button {
+    font: inherit; font-size: 14px; color: var(--bark); background: #fff;
+    border: 2px solid #e3d8bf; border-radius: 99px; padding: 4px 12px; text-decoration: none;
+  }
+  .grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: start; }
+  .pane { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .pane .cap { font-size: 13px; color: var(--muted); padding: 6px 10px; }
+  .tv { aspect-ratio: 16 / 9; width: 100%; border: 0; display: block; }
+  .phone { width: 100%; height: 640px; border: 0; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hedgerow dev mode</h1>
+  <span id="info"></span>
+  <button id="reshuffle">New room</button>
+  <a id="tabs" href="#">Open as separate tabs instead</a>
+</header>
+<div class="grid">
+  <div class="pane"><div class="cap">TV (host.html)</div><iframe class="tv" id="host"></iframe></div>
+  <div class="pane"><div class="cap">Phone 1 — refresh it to test rejoin</div><iframe class="phone" id="p1"></iframe></div>
+  <div class="pane"><div class="cap">Phone 2</div><iframe class="phone" id="p2"></iframe></div>
+</div>
+<script src="common.js"></script>
+<script>
+  // Pins a room code so the "phones" know where to go before the TV opens.
+  var code = HEDGEROW.normalizeCode(HEDGEROW.params().room) || HEDGEROW.randomCode();
+  var urls = {
+    host: 'host.html?room=' + code,
+    p1: 'play.html?room=' + code + '&name=Fern&slot=1',
+    p2: 'play.html?room=' + code + '&name=Bramble&slot=2'
+  };
+  document.getElementById('info').textContent = 'Room ' + code;
+  document.getElementById('host').src = urls.host;
+  // Give the TV a moment to claim the room ID first (phones retry anyway).
+  setTimeout(function () {
+    document.getElementById('p1').src = urls.p1;
+    document.getElementById('p2').src = urls.p2;
+  }, 1500);
+  document.getElementById('reshuffle').onclick = function () { location.href = 'dev.html'; };
+  document.getElementById('tabs').onclick = function (e) {
+    e.preventDefault();
+    // Separate tabs get separate sessionStorage, so `slot` isn't needed there.
+    window.open(urls.host, '_blank');
+    window.open(urls.p1.replace(/&slot=\d/, ''), '_blank');
+    window.open(urls.p2.replace(/&slot=\d/, ''), '_blank');
+  };
+</script>
+</body>
+</html>
