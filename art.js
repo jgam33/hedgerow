@@ -32,7 +32,7 @@ var HedgerowArt = (function () {
     return '<path d="M' + p.join(' L') + 'Z" fill="none" stroke="' + c + '" stroke-width="1.2" opacity=".55"/>';
   }
   function tuft(x, y, c) { return '<path d="M' + (x - 4) + ' ' + y + ' Q' + (x - 3) + ' ' + (y - 5) + ' ' + (x - 5) + ' ' + (y - 8) + ' Q' + (x - 1) + ' ' + (y - 5) + ' ' + x + ' ' + (y - 9) + ' Q' + (x + 1) + ' ' + (y - 5) + ' ' + (x + 5) + ' ' + (y - 7) + ' Q' + (x + 3) + ' ' + (y - 4) + ' ' + (x + 4) + ' ' + y + 'Z" fill="' + c + '"/>'; }
-  var GROUND = 'M2 79 Q26 72 50 76 Q74 80 98 73 V85 A13 13 0 0 1 85 98 H15 A13 13 0 0 1 2 85Z';
+  var GROUND = 'M2 79 Q26 72 50 76 Q74 80 97 73 V83 A13 13 0 0 1 84 96 H15 A13 13 0 0 1 2 83Z';
   function frame(wash, ground, edge, deco) {
     // Baked drop shadow, a thick painted border in the family colour, an ink outline.
     return '<rect x="3.5" y="5.5" width="95" height="94" rx="13" fill="#2e2015" opacity=".35"/>' +
@@ -59,20 +59,20 @@ var HedgerowArt = (function () {
   var CARDS = {};
 
   CARDS.rose = { fam: 'flower', parts: {
-    stem: line('M50 94 C47 80 53 70 50 56', STEM, 4) +
-      leafShape('M49 80 C40 81 32 75 30 67 C39 66 46 71 49 80Z', LEAF, 'M48 79 Q40 75 33 69') +
-      leafShape('M51 70 C59 71 67 65 69 57 C60 56 53 61 51 70Z', LEAF2, 'M52 69 Q60 64 66 59') +
-      '<path d="M51.5 86 l4 -2.2 l-3.4 -1.6z" fill="' + STEM + '"/>',
-    head: '<path d="M27 40 C24 22 38 13 50 15 C62 13 76 22 73 40 C72 54 62 60 50 60 C38 60 28 54 27 40Z" fill="#e7a0a7" ' + S() + '/>' +
-      '<path d="M30 46 C34 56 44 59 50 59 C58 59 67 55 70 47 C62 52 40 53 30 46Z" fill="#b9606d" opacity=".3"/>' +
-      '<path d="M29 37 C30 50 39 57 50 57 C43 51 40 44 41 34Z" fill="#dc8d97" ' + S(1.8) + '/>' +
-      '<path d="M71 37 C70 50 61 57 50 57 C57 51 60 44 59 34Z" fill="#dc8d97" ' + S(1.8) + '/>' +
-      '<path d="M38 33 C38 24 44 20 50 20 C57 20 62 24 62 33 C60 41 55 44 50 44 C45 44 40 41 38 33Z" fill="#f2bfc3" ' + S(1.8) + '/>' +
-      line('M50 34 C46 34 44 31 45 28 C46 25 51 24 53 27 C55 30 53 33 50 33', '#b25d6b', 2) +
-      line('M41 30 C42 24 47 22 50 22', '#b25d6b', 1.5) +
-      '<ellipse cx="36" cy="25" rx="5" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-38 36 25)"/>' +
-      '<path d="M43 58 q7 5 14 0 q-7 -3 -14 0z" fill="#7fa86b" ' + S(1.6) + '/>'
-  }, tree: [{ c: 'a-sway', o: '50px 94px', k: ['stem', { c: 'a-bloom', o: '50px 38px', k: ['head'] }] }] };
+    stem: line('M50 58 C47 68 53 76 50 88', STEM, 4) +
+      leafShape('M49 76 C40 77 33 72 31 64 C40 63 46 68 49 76Z', LEAF, 'M48 75 Q40 71 34 66') +
+      leafShape('M51 68 C59 69 66 64 68 56 C60 55 53 60 51 68Z', LEAF2, 'M52 67 Q60 62 65 58') +
+      '<path d="M52 82 l4.4 -1.6 l-3.6 -2z M48.6 73 l-4 -1.8 l3.4 -2.2z" fill="' + STEM + '"/>',
+    // A cupped bloom: back petals, a spiral bud on top, two wrapping side petals, a front lip, sepals.
+    head: '<path d="M27 33 C25 20 37 13 50 16 C63 13 75 20 73 33 C73 47 63 56 50 56 C37 56 27 47 27 33Z" fill="#d9707f" ' + S() + '/>' +
+      '<path d="M37 31 C36 21 44 16 50 17 C56 16 64 21 63 31 C61 38 56 41 50 41 C44 41 39 38 37 31Z" fill="#f0a3ad" ' + S(1.8) + '/>' +
+      line('M50 31 C46.5 31 45 28 46.6 25.6 C48.4 23.2 53 23.6 53.6 27 C54 30 51.6 32.6 48 32.6', '#b24a5c', 1.8) +
+      line('M41 26 C43 21 47 19.5 50 19.5 M59 26 C57.5 22.6 55 20.6 52.6 20', '#b24a5c', 1.5) +
+      '<path d="M27.5 34 C28 48 38 56 51 56 C46 49 45 41 47.5 34 C40 30.5 32 31 27.5 34Z" fill="#e98c99" ' + S(1.8) + '/>' +
+      '<path d="M72.5 34 C72 48 62 56 49 56 C54 49 55 41 52.5 34 C60 30.5 68 31 72.5 34Z" fill="#e48493" ' + S(1.8) + '/>' +
+      '<ellipse cx="34" cy="26" rx="4.6" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-40 34 26)"/>' +
+      '<path d="M41 54 l-7 5 l10 -1 l6 5 l6 -5 l10 1 l-7 -5Z" fill="#7fa86b" ' + S(1.6) + '/>'
+  }, tree: [{ c: 'a-sway', o: '50px 88px', k: ['stem', { c: 'a-bloom', o: '50px 38px', k: ['head'] }] }] };
 
   var cupPetal = '<path d="M50 37 C41 31 40 17 50 12 C60 17 59 31 50 37Z" fill="#f5cf52" ' + S(1.9) + '/>' +
     '<path d="M50 36 C46 31 46 24 50 20 C54 24 54 31 50 36Z" fill="#e3a72f" opacity=".4"/>' + hi('M46.5 18 Q45.5 23 47 28', 1.5, 0.75);
@@ -203,17 +203,21 @@ var HedgerowArt = (function () {
 
   var SEEDS = [[40, 54], [50, 51], [60, 54], [35, 64], [45, 62], [55, 63], [65, 64], [41, 74], [51, 73], [60, 74], [48, 83]];
   CARDS.strawberry = { fam: 'seasonal', parts: {
-    plant: line('M50 36 C50 26 56 18 64 14', STEM, 3) +
-      leafShape('M64 16 C70 8 82 10 84 18 C76 22 68 22 64 16Z', LEAF, 'M65 16 Q74 14 82 17') +
-      leafShape('M64 16 C70 20 74 30 70 36 C64 32 62 24 64 16Z', LEAF2) +
-      rot('<ellipse cx="22" cy="20" rx="3.4" ry="4.2" fill="#fffdf7" ' + S(1.4) + '/>', 5, 22, 25) + '<circle cx="22" cy="25" r="2.6" fill="#f2cd63"/>' +
-      line('M26 30 Q36 34 44 40', STEM, 2),
-    berry: '<path d="M50 91 C30 81 22 61 30 49 C36 41 64 41 70 49 C78 61 70 81 50 91Z" fill="#dd5a63" ' + S() + '/>' +
+    // A low plant: three-part leaves on the ground, a flower on its own stem, and an
+    // arching runner the berry hangs from.
+    plant: line('M74 76 C70 52 62 26 48 27 C42 27.5 41 32 42 36', STEM, 3) +
+      line('M77 72 C80 62 83 54 85 46', STEM, 2.2) +
+      rot('<ellipse cx="85" cy="36.4" rx="3" ry="3.8" fill="#fffdf7" ' + S(1.3) + '/>', 5, 85, 41) + '<circle cx="85" cy="41" r="2.4" fill="#f2cd63"/>' +
+      leafShape('M74 78 C66 72 66 58 74 52 C82 58 82 72 74 78Z', LEAF, 'M74 76 V56') +
+      leafShape('M74 78 C64 80 56 74 56 66 C64 64 72 70 74 78Z', LEAF2, 'M73 77 Q64 72 59 68') +
+      leafShape('M74 78 C84 80 92 74 92 66 C84 64 76 70 74 78Z', LEAF2, 'M75 77 Q84 72 89 68') +
+      line('M74 78 V87', STEM, 3),
+    berry: '<g transform="translate(-8 -4)"><path d="M50 91 C30 81 22 61 30 49 C36 41 64 41 70 49 C78 61 70 81 50 91Z" fill="#dd5a63" ' + S() + '/>' +
       '<path d="M62 47 C72 53 74 67 64 79 C58 85 54 88 50 90 C62 79 68 63 62 47Z" fill="#a33040" opacity=".35"/>' +
       SEEDS.map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1.4" ry="2.2" fill="#fae6a8"/>'; }).join('') +
       hi('M36 53 C34 59 35 65 38 69', 3, 0.6) +
-      '<path d="M50 45 l-14 -4 l9 -3 l-5 -9 l9 5 l1 -9 l4 9 l8 -5 l-3 9 l10 2 l-12 5z" fill="#7fae5f" ' + S(1.8) + '/>'
-  }, tree: [{ c: 'a-sway', o: '50px 92px', k: ['plant', 'berry'] }] };
+      '<path d="M50 45 l-14 -4 l9 -3 l-5 -9 l9 5 l1 -9 l4 9 l8 -5 l-3 9 l10 2 l-12 5z" fill="#7fae5f" ' + S(1.8) + '/></g>'
+  }, tree: ['plant', { c: 'a-sway', o: '42px 34px', k: ['berry'] }] };
 
   var sunPetal = '<path d="M50 36 C46 28 46 17 50 11 C54 17 54 28 50 36Z" fill="#f5c84c" ' + S(1.6) + '/>' + hi('M49 15 Q48 20 49 25', 1.2, 0.6);
   var sunBack = '<path d="M50 36 C45 28 45 16 50 9 C55 16 55 28 50 36Z" fill="#e3a334"/>';
