@@ -430,12 +430,12 @@
     // Give each player one short stat line: a unique "most" award if they have one.
     var lines = state.players.map(function () { return null; });
     var awards = [
-      ['bestCombo', function (s) { return s.bestCombo.pts; }, function (s) { return 'Best combo: ' + s.bestCombo.name + ' +' + s.bestCombo.pts; }],
-      ['flowers', function (s) { return s.flowers; }, function (s) { return 'Most flowers (' + s.flowers + ')'; }],
+      ['bestCombo', function (s) { return s.bestCombo.pts >= 4 ? s.bestCombo.pts : 0; }, function (s) { return 'Best combo: ' + s.bestCombo.name + ' +' + s.bestCombo.pts; }],
+      ['flowers', function (s) { return s.flowers >= 3 ? s.flowers : 0; }, function (s) { return 'Most flowers (' + s.flowers + ')'; }],
       ['ribbons', function (s) { return s.ribbons; }, function (s) { return 'Most ribbons (' + s.ribbons + ')'; }],
-      ['longestVeg', function (s) { return s.longestVeg; }, function (s) { return 'Longest veggie row (' + s.longestVeg + ')'; }],
-      ['wildlife', function (s) { return s.wildlife; }, function (s) { return 'Wildlife friend (' + s.wildlife + ')'; }],
-      ['kinds', function (s) { return s.kinds; }, function (s) { return 'Most variety (' + s.kinds + ' kinds)'; }]
+      ['longestVeg', function (s) { return s.longestVeg >= 2 ? s.longestVeg : 0; }, function (s) { return 'Longest veggie row (' + s.longestVeg + ')'; }],
+      ['wildlife', function (s) { return s.wildlife >= 3 ? s.wildlife : 0; }, function (s) { return 'Wildlife friend (' + s.wildlife + ')'; }],
+      ['kinds', function (s) { return s.kinds >= 5 ? s.kinds : 0; }, function (s) { return 'Most variety (' + s.kinds + ' kinds)'; }]
     ];
     awards.forEach(function (a) {
       var vals = stats.map(a[1]);

@@ -157,15 +157,15 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 /* Season tally + goal ribbon */
 .tally { display: flex; justify-content: center; gap: 1.6vh; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; align-items: center; }
 .tally b { color: var(--bark); font-family: "Fredoka", sans-serif; }
-.ribbonwin { position: absolute; right: -2vh; top: -3vh; width: 8vh; height: 8vh; z-index: 4; animation: ribbonIn 900ms cubic-bezier(.3,.7,.4,1) both; animation-delay: 600ms; }
+.ribbonwin { position: absolute; left: calc(50% - 4vh); top: -5.5vh; width: 8vh; height: 8vh; z-index: 4; animation: ribbonIn 900ms cubic-bezier(.3,.7,.4,1) backwards; animation-delay: 600ms; }
 @keyframes ribbonIn { 0% { opacity: 0; transform: scale(0.3) rotate(-30deg); } 60% { opacity: 1; transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
 
 /* Harvest Festival */
-.gardens.festival .garden { transform: scale(1.05); }
-.gardens.festival .garden.winner { transform: scale(1.1); }
-.rosette { position: absolute; right: -3vh; top: -5vh; width: 13vh; height: 13vh; z-index: 4; animation: ribbonIn 1100ms cubic-bezier(.3,.7,.4,1) both; animation-delay: 1800ms; }
-.statline { text-align: center; font-size: 2.4vh; color: var(--bark); margin-top: 0.6vh; height: 3.2vh; white-space: nowrap; opacity: 0;
-            animation: fadeUp 700ms ease both; animation-delay: 2200ms; }
+.gardens.festival .garden { transform: scale(1.03); }
+.gardens.festival .garden.winner { transform: scale(1.07); }
+.rosette { position: absolute; left: calc(50% - 5.5vh); top: -8.5vh; width: 11vh; height: 11vh; z-index: 4; animation: ribbonIn 1100ms cubic-bezier(.3,.7,.4,1) backwards; animation-delay: 1800ms; }
+.statline { text-align: center; font-size: 2.4vh; color: var(--bark); margin-top: 0.6vh; height: 3.2vh; white-space: nowrap;
+            animation: fadeUp 700ms ease backwards; animation-delay: 2200ms; }
 .rank { font-family: "Fredoka", sans-serif; font-size: 2.4vh; color: var(--muted); margin-right: 0.6vh; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(1vh); } to { opacity: 1; transform: none; } }
 

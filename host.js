@@ -524,9 +524,11 @@
   }
 
   function countUp(el, from, to, ms, delay) {
-    var start = null;
+    var start = null, token = {};
+    el._count = token;
     setTimeout(function () {
       function step(t) {
+        if (el._count !== token) return;
         if (!start) start = t;
         var k = Math.min(1, (t - start) / ms);
         el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
@@ -534,6 +536,8 @@
       }
       requestAnimationFrame(step);
     }, delay || 0);
+    // Animation frames can stall when the page isn't visible; always land on the right number.
+    setTimeout(function () { if (el._count === token) el.textContent = to; }, (delay || 0) + ms + 120);
   }
 
   function setBanner(text) {
@@ -602,6 +606,11 @@
           plotEl.appendChild(pop);
           (function (plotEl, pop, delay) {
             setTimeout(function () { HSound.play('pop'); }, delay + 900);
+            // Settle the card into its final state even if CSS animations were paused.
+            setTimeout(function () {
+              var pc = plotEl.querySelector('.pcard.arrive');
+              if (pc) { pc.classList.remove('arrive'); var bk = pc.querySelector('.back'); if (bk) bk.parentNode.removeChild(bk); }
+            }, delay + 1150);
             setTimeout(function () { plotEl.classList.remove('lift'); if (pop.parentNode) pop.parentNode.removeChild(pop); }, delay + 2500);
           })(plotEl, pop, rv.delay);
         }
@@ -620,6 +629,7 @@
         countUp(view.score, 0, total, 1800, 300);
       } else if (ph === 'picking') {
         // Reveal / tally / festival scores are set by their count-up animations.
+        view.score._count = null;
         view.score.textContent = total;
       }
       gv.scores[i] = total;
