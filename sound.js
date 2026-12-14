@@ -44,6 +44,10 @@ var HSound = (function () {
     pop:    function () { note(1046, 0, 0.15, 0.05, 'triangle'); },
     season: function () { [392, 494, 587, 784].forEach(function (f, i) { note(f, i * 0.12, 0.9, 0.06); }); },
     win:    function () { [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) { note(f, i * 0.13, 0.7, 0.06); }); },
+    land:   function () { note(196, 0, 0.16, 0.07, 'triangle'); note(392, 0.01, 0.12, 0.03); },
+    tick:   function () { note(1568, 0, 0.05, 0.018, 'triangle'); },
+    combo:  function () { [784, 988, 1175, 1568].forEach(function (f, i) { note(f, i * 0.06, 0.45, 0.035); }); },
+    thunk:  function () { note(140, 0, 0.18, 0.12, 'triangle'); note(880, 0.05, 0.3, 0.05); note(1320, 0.11, 0.35, 0.04); },
     nope:   function () { note(330, 0, 0.2, 0.06, 'triangle'); }
   };
   function play(name) { if (!muted && ensure() && SFX[name]) SFX[name](); }

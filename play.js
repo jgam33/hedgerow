@@ -7,7 +7,10 @@
   var STORE = 'hedgerow.player' + (P.slot ? '.' + P.slot : '');
   var $ = function (id) { return document.getElementById(id); };
   A.inject();
-  Array.prototype.forEach.call(document.querySelectorAll('.critter'), function (el) { el.innerHTML = A.icon('hedgehog'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.wcritter'), function (el) { el.innerHTML = A.icon('hedgehog', '', { frame: false }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.wbee'), function (el) { el.innerHTML = A.icon('bee'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.wfly'), function (el) { el.innerHTML = A.icon('butterfly'); });
+  HAmbient.init({ phone: true, obstacles: '.pgrid, .hand, .rulebox, .goalchip, .primary, .secondary, .wave' });
 
   var me = null;          // { code, name }
   var peer = null, conn = null;
@@ -215,6 +218,7 @@
       return;
     }
     document.body.className = 's' + (view.season || 0);
+    HAmbient.setSeason(view.season || 0);
     var inGame = view.season != null;
     $('pill').classList.toggle('hidden', !inGame);
     $('score').classList.toggle('hidden', !inGame);
@@ -270,22 +274,32 @@
     var html = '', known = shownCards;
     shownCards = {};
     for (var k = 0; k < G.PLOTS; k++) {
-      var cell = view.garden[k], cls = 'plot', inner = '';
+      var cell = view.garden[k], cls = 'plot', inner = '', attrs = '';
       if (cell) {
         cls += ' filled' + (known && !known[cell.card.id] ? ' new' : '');
         shownCards[cell.card.id] = 1;
         inner = A.icon(G.artId(cell.card));
+        attrs = ' data-f="' + A.family(G.artId(cell.card)) + '"'; cls += ' pcard';
       } else if (pick && pick.plot === k) {
         var pc = findInHand(pick.cardId);
         cls += ' ghost' + (locked ? ' locked' : '');
         if (pc) inner = A.icon(G.artId(pc)) + gainBadge(G.marginalGain(view.garden, pc, k, view.season));
       } else if (selCard && !locked) {
-        cls += ' preview';
+        cls += ' preview'; attrs = ' style="--i:' + k + '"';
         inner = gainBadge(G.marginalGain(view.garden, selCard, k, view.season));
       }
-      html += '<button class="' + cls + '" data-k="' + k + '">' + inner + '</button>';
+      html += '<button class="' + cls + '" data-k="' + k + '"' + attrs + '>' + inner + '</button>';
     }
-    $('pgrid').innerHTML = html;
+    // Only rebuild when something changed, so running animations are not restarted.
+    if (html !== lastGrid) { $('pgrid').innerHTML = html; lastGrid = html; }
+    var ghost = pick ? pick.cardId + '@' + pick.plot : null;
+    if (ghost && ghost !== lastGhost) juice($('pgrid').querySelector('.plot.ghost'), 'plantin');
+    lastGhost = ghost;
+    if (lockFx) {
+      lockFx = false;
+      var gp = $('pgrid').querySelector('.plot.ghost');
+      if (gp) { juice(gp, 'thunk'); sparkle(gp); }
+    }
 
     // Rule box: the selected card, or the card most recently tapped in the garden
     var rc = ruleFor || selCard;
@@ -305,12 +319,40 @@
       $('waitText').textContent = w.length ? 'Waiting for ' + listNames(w) + '…' : 'Everyone’s in!';
       return;
     }
-    $('hand').innerHTML = view.hand.map(function (c) {
+    var hh = view.hand.map(function (c) {
       return A.cardHTML(c, { cls: (c.id === sel ? 'sel' : '') + (pick && pick.cardId === c.id ? ' picked' : '') });
     }).join('');
+    if (hh !== lastHand) { $('hand').innerHTML = hh; lastHand = hh; }
+    if (tapped) {
+      var tc = $('hand').querySelector('.card[data-id="' + tapped.id + '"]');
+      juice(tc, tapped.fresh ? 'liftin' : 'wiggle');
+      tapped = null;
+    }
     $('undoBtn').disabled = !pick && !sel;
     $('lockBtn').disabled = !pick;
     $('lockBtn').textContent = pick ? 'Lock In' : 'Pick a plot';
+  }
+
+  var lastGrid = null, lastHand = null, lastGhost = null, lockFx = false, tapped = null;
+  function juice(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, 700);
+  }
+  // A ring of sparkles over a plot (drawn in a fixed overlay so re-renders don't cut it short).
+  function sparkle(el) {
+    var r = el.getBoundingClientRect(), box = document.createElement('div');
+    box.className = 'sparkles';
+    box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
+    for (var i = 0; i < 8; i++) {
+      var s = document.createElement('i'), a = i / 8 * Math.PI * 2;
+      s.style.setProperty('--sx', (Math.cos(a) * r.width * 0.75).toFixed(0) + 'px');
+      s.style.setProperty('--sy', (Math.sin(a) * r.height * 0.75).toFixed(0) + 'px');
+      s.style.background = ['#f6dc7a', '#fffbe6', '#f2c4c6', '#b5d3a3'][i % 4];
+      box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 900);
   }
 
   function gainBadge(g) {
@@ -324,6 +366,8 @@
     var el = e.target.closest('.card');
     if (!el || !view || view.locked) return;
     HSound.unlock();
+    tapped = { id: el.dataset.id, fresh: sel !== el.dataset.id };
+    if (tapped.fresh) { HSound.play('pick'); vibrate(5); }
     sel = el.dataset.id;
     ruleFor = null;
     // Already have a plot? Swap the card in, same plot.
@@ -356,7 +400,8 @@
     if (!view || !view.pick || view.locked) return;
     view.locked = true;
     send({ t: 'lock' });
-    HSound.play('lock'); vibrate([12, 40, 12]);
+    lockFx = true;
+    HSound.play('thunk'); vibrate([18, 40, 12]);
     render();
   });
 

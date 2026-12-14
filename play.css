@@ -103,7 +103,18 @@ h2 { font-size: 24px; margin: 10px 0 6px; }
 
 /* waiting */
 .waiting { display: flex; flex-direction: column; align-items: center; margin-top: 12px; text-align: center; }
-.critter { width: 110px; height: 110px; }
+.wcritter { width: 110px; height: 110px; }
+.wscene { position: relative; width: 240px; height: 130px; display: flex; justify-content: center; align-items: flex-end; }
+.wfx { position: absolute; left: 50%; top: 40%; width: 0; height: 0; animation: wx 3.3s ease-in-out infinite alternate; }
+.wfx.f2 { animation-duration: 4.4s; animation-delay: -2s; }
+.wfy { animation: wy 1.7s ease-in-out infinite alternate; }
+.f2 .wfy { animation-duration: 2.3s; }
+.wbee, .wfly { position: absolute; left: -18px; top: -15px; width: 36px; height: 30px; }
+.wfly { width: 42px; height: 38px; left: -21px; }
+.wfly svg { animation: wflap 280ms ease-in-out infinite alternate; }
+@keyframes wx { from { transform: translateX(-100px); } to { transform: translateX(100px); } }
+@keyframes wy { from { transform: translateY(-34px); } to { transform: translateY(6px); } }
+@keyframes wflap { from { transform: scaleX(1); } to { transform: scaleX(0.45); } }
 .bob .art { animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-3deg); } 50% { transform: translateY(0) scale(1.04, 0.96); } 75% { transform: translateY(-3px) rotate(3deg); } }
 .wtext { font-family: "Fredoka", sans-serif; font-size: 20px; margin-top: 6px; }
@@ -120,3 +131,27 @@ h2 { font-size: 24px; margin: 10px 0 6px; }
 .statusbar { margin-top: 12px; text-align: center; font-size: 13px; color: var(--muted); }
 .linkish { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 13px; margin-left: 8px; font-family: inherit; }
 .view.center .row { width: 100%; max-width: 340px; }
+
+/* ---------- phone juice ---------- */
+.wrap { position: relative; z-index: 2; }
+.hand .card.sel { transform: translateY(-12px) rotate(-3deg) scale(1.05); }
+.hand .card.liftin { animation: liftin 380ms cubic-bezier(.3,.7,.4,1.4); }
+@keyframes liftin { from { transform: none; } 60% { transform: translateY(-15px) rotate(-5deg) scale(1.08); } to { transform: translateY(-12px) rotate(-3deg) scale(1.05); } }
+.hand .card.wiggle { animation: wiggle 420ms ease-in-out; }
+@keyframes wiggle { 0%, 100% { transform: translateY(-12px) rotate(-3deg) scale(1.05); } 25% { transform: translateY(-12px) rotate(4deg) scale(1.05); }
+                    50% { transform: translateY(-12px) rotate(-6deg) scale(1.05); } 75% { transform: translateY(-12px) rotate(1deg) scale(1.05); } }
+.hand .card:active { transform: scale(0.95); }
+/* Empty plots you can plant in breathe softly. */
+.plot.preview::before { content: ""; position: absolute; inset: 3px; border-radius: 9px; background: #fff; opacity: 0;
+                        animation: breathe 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -0.31s); }
+@keyframes breathe { from { opacity: 0; } to { opacity: 0.75; } }
+.plot .gain { z-index: 1; }
+.plot.plantin .art { animation: plant 480ms cubic-bezier(.3,.7,.4,1); }
+.plot.thunk { animation: thunk 420ms cubic-bezier(.3,.7,.4,1); }
+@keyframes thunk { 0%, 100% { transform: none; } 30% { transform: scale(1.12, 0.86); } 60% { transform: scale(0.96, 1.05); } }
+.sparkles { position: fixed; width: 0; height: 0; z-index: 40; pointer-events: none; }
+.sparkles i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px;
+              animation: spark 720ms cubic-bezier(.2,.7,.4,1) both; }
+@keyframes spark { 0% { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(0.4); } 70% { opacity: 1; }
+                   100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(225deg) scale(1.1); } }
+#lockBtn:not(:disabled):active { transform: translateY(4px) scale(0.98, 0.94); }

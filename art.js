@@ -280,6 +280,10 @@ var HedgerowArt = (function () {
       rot('<ellipse cx="50" cy="29" rx="7" ry="9" fill="#e6a6aa" ' + S() + '/>', 10, 50, 42) +
       '<circle cx="50" cy="42" r="11" fill="#fbf6ea" ' + S() + '/>' +
       '<path d="M44 42 l4 4 l8 -9" fill="none" ' + S() + '/>',
+    bee: '<g transform="translate(-178 -22) scale(3)">' + BEE + '</g>',
+    butterfly: '<g class="wl" style="transform-origin:50px 50px">' + '<path d="M50 48 C34 20 12 22 16 40 C19 52 34 52 50 50Z" fill="#8fb0df" ' + S(1.8) + '/><path d="M50 52 C36 56 28 72 36 76 C44 80 49 66 50 54Z" fill="#d6e5f5" ' + S(1.8) + '/></g>' +
+      '<g class="wr" style="transform-origin:50px 50px"><path d="M50 48 C66 20 88 22 84 40 C81 52 66 52 50 50Z" fill="#8fb0df" ' + S(1.8) + '/><path d="M50 52 C64 56 72 72 64 76 C56 80 51 66 50 54Z" fill="#d6e5f5" ' + S(1.8) + '/></g>' +
+      '<rect x="47.5" y="36" width="5" height="34" rx="2.5" fill="' + INK + '"/>' + line('M49 37 q-4 -9 -9 -11 M51 37 q4 -9 9 -11', INK, 1.6),
     leafmark:
       '<path d="M20 80 Q20 20 80 20 Q80 80 20 80Z" fill="#8fae8b" ' + S() + '/><path d="M24 76 L70 30" ' + S() + ' fill="none"/>'
   };

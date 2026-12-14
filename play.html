@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="ambient.css">
 <link rel="stylesheet" href="play.css">
 </head>
 <body>
@@ -43,7 +44,7 @@
 
   <!-- How to play (shown on TV) -->
   <section id="howtoView" class="view center hidden">
-    <div class="critter"></div>
+    <div class="wcritter"></div>
     <h2>How to play is on the TV</h2>
     <p class="muted" id="howtoHint"></p>
     <div class="row hidden" id="howtoBtns">
@@ -65,7 +66,11 @@
       </div>
     </div>
     <div class="waiting hidden" id="waiting">
-      <div class="critter bob"></div>
+      <div class="wscene">
+        <div class="wcritter bob"></div>
+        <div class="wfx f1"><div class="wfy"><div class="wbee"></div></div></div>
+        <div class="wfx f2"><div class="wfy"><div class="wfly"></div></div></div>
+      </div>
       <div class="wtext" id="waitText"></div>
     </div>
   </section>
@@ -97,6 +102,7 @@
 <script src="rules.js"></script>
 <script src="art.js"></script>
 <script src="sound.js"></script>
+<script src="ambient.js"></script>
 <script src="play.js"></script>
 </body>
 </html>

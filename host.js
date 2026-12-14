@@ -276,7 +276,8 @@
   }
 
   var revealTimer = null;
-  function revealDuration() { return 1100 + 350 * (S.game.players.length - 1) + 1900; }
+  function revealDuration() { return 1100 + 350 * (S.game.players.length - 1) + 1900 + COMBO_MS; }
+  var COMBO_MS = 650;   // extra time for combo trails before the "+N" pops
   function maybeReveal() {
     var g = S.game;
     if (!g || !G.allLocked(g)) return;
@@ -533,13 +534,92 @@
         if (el._count !== token) return;
         if (!start) start = t;
         var k = Math.min(1, (t - start) / ms);
-        el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+        var v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+        if (String(v) !== el.textContent) { el.textContent = v; tick(); }
         if (k < 1) requestAnimationFrame(step);
+        else bump(el);
       }
       requestAnimationFrame(step);
     }, delay || 0);
     // Animation frames can stall when the page isn't visible; always land on the right number.
     setTimeout(function () { if (el._count === token) el.textContent = to; }, (delay || 0) + ms + 120);
+  }
+
+  var lastTick = 0;
+  function tick() { var n = performance.now(); if (n - lastTick > 70) { lastTick = n; HSound.play('tick'); } }
+  function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  // ---------- reveal juice ----------
+  // Which cards a new placement links up with (drawn as a glowing trail with a bee).
+  function comboLinks(garden, k) {
+    var cell = garden[k]; if (!cell) return [];
+    var t = cell.card.type, nb = G.NEIGHBORS[k], out = [];
+    function typeAt(i) { return garden[i] ? garden[i].card.type : null; }
+    if (t === 'beehive') nb.forEach(function (i) { if (typeAt(i) === 'flower') out.push(i); });
+    else if (t === 'flower') nb.forEach(function (i) { if (typeAt(i) === 'beehive') out.push(i); });
+    else if (t === 'lantern') nb.forEach(function (i) { if (garden[i]) out.push(i); });
+    else if (t === 'veggie') G.veggieLines(garden).forEach(function (l) {
+      if (l.len >= 2 && l.cells.indexOf(k) >= 0) l.cells.forEach(function (i) { if (i !== k && out.indexOf(i) < 0) out.push(i); });
+    });
+    else if (t === 'mushroom') {
+      var per = G.scoreGarden(garden).per, best = -1, bi = -1;
+      nb.forEach(function (i) { var tt = typeAt(i); if (tt && tt !== 'flower' && tt !== 'veggie' && tt !== 'mushroom' && per[i] > best) { best = per[i]; bi = i; } });
+      if (bi >= 0 && best > 0) out.push(bi);
+    }
+    if (t !== 'lantern') nb.forEach(function (i) { if (typeAt(i) === 'lantern' && out.indexOf(i) < 0) out.push(i); });
+    return out.slice(0, 4);
+  }
+  var BURST = {
+    flower: ['#f2c4c6', '#f6dd84', '#c8b6e2', '#eab0b6'], seasonal: ['#a47b55', '#c49562', '#8fb47c'], veggie: ['#a47b55', '#8a6646', '#c49562'],
+    beehive: ['#f6dc7a', '#fff3c4', '#f2c94c'], lantern: ['#fff3c4', '#ffe08a', '#fffbe6'], birdbath: ['#9cc6df', '#cfe6f2', '#ffffff'],
+    hedgehog: ['#8fb47c', '#b5c9a3', '#e0ac4f'], mushroom: ['#9fbc86', '#d9cbb0', '#cf5f5c']
+  };
+  function burst(plotEl, fam) {
+    var cols = BURST[fam] || BURST.flower, n = HAmbient.stats().tier === 'lite' ? 4 : 8;
+    var shape = fam === 'flower' ? 'petal' : fam === 'lantern' || fam === 'beehive' ? 'spark' : fam === 'birdbath' ? 'drop' : fam === 'hedgehog' || fam === 'mushroom' ? 'leaf' : 'dirt';
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('div');
+      b.className = 'bit bit-' + shape;
+      var a = Math.PI * (1.05 + (i / (n - 1)) * 0.9) + (Math.random() - 0.5) * 0.3, r = 0.55 + Math.random() * 0.4;
+      b.style.setProperty('--bx', (Math.cos(a) * r * 100).toFixed(0) + '%');
+      b.style.setProperty('--by', (Math.sin(a) * r * 100 - 10).toFixed(0) + '%');
+      b.style.setProperty('--br', ((Math.random() - 0.5) * 400).toFixed(0) + 'deg');
+      b.style.background = cols[i % cols.length];
+      plotEl.appendChild(b);
+      (function (b) { setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 900); })(b);
+    }
+    var pc = plotEl.querySelector('.pcard'); if (pc) pc.classList.add('landed');
+  }
+  function comboTrail(view, k, links) {
+    var root = view.root, rr = root.getBoundingClientRect();
+    var fx = root.querySelector('.fxlayer');
+    if (!fx) { fx = document.createElement('div'); fx.className = 'fxlayer'; root.appendChild(fx); }
+    function center(i) { var r = view.plots[i].getBoundingClientRect(); return { x: r.left - rr.left + r.width / 2, y: r.top - rr.top + r.height / 2 }; }
+    var from = center(k), lite = HAmbient.stats().tier === 'lite';
+    HSound.play('combo');
+    links.forEach(function (i, li) {
+      var to = center(i), d0 = li * 140, steps = lite ? 3 : 5;
+      for (var s = 1; s <= steps; s++) {
+        var t = s / (steps + 1), dot = document.createElement('div');
+        dot.className = 'trail';
+        dot.style.transform = 'translate3d(' + (from.x + (to.x - from.x) * t).toFixed(1) + 'px,' + (from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 10).toFixed(1) + 'px,0)';
+        dot.style.animationDelay = (d0 + s * 55) + 'ms';
+        fx.appendChild(dot);
+      }
+      var bee = document.createElement('div');
+      bee.className = 'trailbee';
+      bee.innerHTML = A.icon('bee');
+      var mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2 - 18;
+      bee.style.setProperty('--x1', from.x + 'px'); bee.style.setProperty('--y1', from.y + 'px');
+      bee.style.setProperty('--xm', mx + 'px'); bee.style.setProperty('--ym', my + 'px');
+      bee.style.setProperty('--x2', to.x + 'px'); bee.style.setProperty('--y2', to.y + 'px');
+      bee.style.setProperty('--fl', to.x < from.x ? '-1' : '1');
+      bee.style.animationDelay = d0 + 'ms';
+      fx.appendChild(bee);
+      var tp = view.plots[i].querySelector('.pcard');
+      if (tp) setTimeout(function () { tp.classList.remove('ping'); void tp.offsetWidth; tp.classList.add('ping'); }, d0 + 420);
+    });
+    setTimeout(function () { fx.innerHTML = ''; }, 1400 + links.length * 140);
   }
 
   function setBanner(text) {
@@ -597,25 +677,31 @@
         if (rendered[k] === id) continue;
         var plotEl = view.plots[k];
         var anim = rv && rv.item.plot === k;
-        plotEl.className = 'plot' + (cell ? ' filled' : '') + (anim ? ' lift' : '');
+        plotEl.className = 'plot' + (cell ? ' filled' : '') + (anim ? ' lift pending' : '');
         plotEl.innerHTML = cell ? plotHTML(cell.card, anim) : '';
         if (anim) {
           plotEl.firstChild.style.setProperty('--d', rv.delay + 'ms');
+          plotEl.firstChild.style.setProperty('--ax', String((k % G.COLS < 2 ? -1 : 1) * (30 + Math.random() * 25)));
+          var links = comboLinks(gp.garden, k);
+          var popAt = rv.delay + 900 + (links.length ? COMBO_MS : 0);
+          rv.popAt = popAt;
           var gain = rv.item.gain;
           var pop = document.createElement('div');
           pop.className = 'pop' + (gain === 0 ? ' zero' : gain < 0 ? ' neg' : '');
           pop.textContent = (gain > 0 ? '+' : '') + gain;
-          pop.style.setProperty('--d', (rv.delay + 900) + 'ms');
+          pop.style.setProperty('--d', popAt + 'ms');
           plotEl.appendChild(pop);
-          (function (plotEl, pop, delay) {
-            setTimeout(function () { HSound.play('pop'); }, delay + 900);
+          (function (plotEl, pop, delay, view, k, links, fam, popAt) {
+            setTimeout(function () { HSound.play('land'); plotEl.classList.remove('pending'); burst(plotEl, fam); }, delay + 690);
+            if (links.length) setTimeout(function () { comboTrail(view, k, links); }, delay + 820);
+            setTimeout(function () { HSound.play('pop'); }, popAt);
             // Settle the card into its final state even if CSS animations were paused.
             setTimeout(function () {
               var pc = plotEl.querySelector('.pcard.arrive');
               if (pc) { pc.classList.remove('arrive'); var bk = pc.querySelector('.back'); if (bk) bk.parentNode.removeChild(bk); }
             }, delay + 1150);
-            setTimeout(function () { plotEl.classList.remove('lift'); if (pop.parentNode) pop.parentNode.removeChild(pop); }, delay + 2500);
-          })(plotEl, pop, rv.delay);
+            setTimeout(function () { plotEl.classList.remove('lift'); if (pop.parentNode) pop.parentNode.removeChild(pop); }, popAt + 1600);
+          })(plotEl, pop, rv.delay, view, k, links, family(cell.card), popAt);
         }
         rendered[k] = id;
       }
@@ -624,7 +710,7 @@
       var total = G.totalScore(gp);
       if (ph === 'reveal' && rv) {
         var prev = gv.scores[i] == null ? total - rv.item.gain : gv.scores[i];
-        countUp(view.score, prev, total, 500, rv.delay + 950);
+        countUp(view.score, prev, total, 500, (rv.popAt || rv.delay + 900) + 50);
       } else if (ph === 'seasonEnd' && doTally) {
         var before = lastRes.garden[i] + gp.goalPts.reduce(function (a, b) { return a + b; }, 0) - gp.goalPts[g.season];
         countUp(view.score, before, total, 900, 800);

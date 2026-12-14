@@ -120,6 +120,7 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 .plot { position: relative; border-radius: 1.2vh; background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
 .plot.filled { background: #fff; border: 0.25vh solid var(--line); }
 .plot.lift { z-index: 3; }
+.plot.pending { background: var(--cream-deep); border: 0.25vh dashed #dccfb3; }
 .pcard { position: absolute; inset: 4%; }
 .pcard .face { position: absolute; inset: 0; }
 .pcard .back { opacity: 0; }
@@ -136,28 +137,69 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 .pcard.arrive .back { animation: backface 1050ms both; animation-delay: var(--d, 0ms); }
 .pcard.arrive .front { animation: frontface 1050ms both; animation-delay: var(--d, 0ms); }
 @keyframes arrive {
-  0%   { opacity: 0; transform: translateY(-130%) scale(0.8, 0.8); }
-  10%  { opacity: 1; transform: translateY(-130%) scale(1, 1); }
-  24%  { transform: translateY(-130%) scale(0.04, 1); }
-  38%  { transform: translateY(-130%) scale(1, 1); }
-  68%  { transform: translateY(0) scale(1.16, 0.84); }
-  82%  { transform: translateY(-7%) scale(0.95, 1.06); }
-  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+  0%   { opacity: 0; transform: translate(calc(var(--ax, 0) * 1%), -150%) scale(0.7); }
+  8%   { opacity: 1; transform: translate(calc(var(--ax, 0) * 1%), -150%) scale(1); }
+  18%  { transform: translate(calc(var(--ax, 0) * 1%), -152%) scale(0.04, 1.04); }
+  27%  { transform: translate(calc(var(--ax, 0) * 1%), -156%) scale(1.12, 1); }
+  34%  { transform: translate(calc(var(--ax, 0) * 0.9%), -162%) scale(1, 1); }
+  48%  { transform: translate(calc(var(--ax, 0) * 0.5%), -150%) rotate(calc(var(--ax, 0) * -0.12deg)); }
+  66%  { transform: translate(0, 0) scale(1.2, 0.78); }
+  78%  { transform: translate(0, -10%) scale(0.93, 1.09); }
+  89%  { transform: translate(0, 0) scale(1.04, 0.96); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1, 1); }
 }
-@keyframes backface { 0%, 23.9% { opacity: 1; } 24%, 100% { opacity: 0; } }
-@keyframes frontface { 0%, 23.9% { opacity: 0; } 24%, 100% { opacity: 1; } }
+@keyframes backface { 0%, 17.9% { opacity: 1; } 18%, 100% { opacity: 0; } }
+@keyframes frontface { 0%, 17.9% { opacity: 0; } 18%, 100% { opacity: 1; } }
 .pop { position: absolute; left: 50%; top: 0; z-index: 4; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 3.4vh;
        color: #fff; background: var(--sage-deep); border-radius: 99vh; padding: 0.2vh 1.2vh; white-space: nowrap;
        opacity: 0; animation: popup 1500ms cubic-bezier(.3,.7,.4,1) both; animation-delay: var(--d, 0ms); }
 .pop.zero { background: var(--muted); }
 .pop.neg { background: var(--berry); }
 @keyframes popup {
-  0%   { opacity: 0; transform: translate(-50%, 10%) scale(0.5); }
-  18%  { opacity: 1; transform: translate(-50%, -30%) scale(1.15); }
-  30%  { transform: translate(-50%, -30%) scale(1); }
-  75%  { opacity: 1; transform: translate(-50%, -70%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -100%) scale(0.95); }
+  0%   { opacity: 0; transform: translate(-50%, 10%) scale(0.4); }
+  14%  { opacity: 1; transform: translate(-50%, -30%) scale(1.3) rotate(-7deg); }
+  22%  { transform: translate(-50%, -32%) scale(0.95) rotate(5deg); }
+  30%  { transform: translate(-50%, -34%) scale(1.06) rotate(-3deg); }
+  38%  { transform: translate(-50%, -36%) scale(1) rotate(0); }
+  75%  { opacity: 1; transform: translate(-50%, -80%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95); }
 }
+
+/* Landing burst: petals / dirt / sparkles / droplets / leaves, themed by card. */
+.bit { position: absolute; left: 45%; top: 70%; width: 12%; height: 12%; border-radius: 50%; z-index: 4; pointer-events: none;
+       animation: bitOut 760ms cubic-bezier(.2,.7,.4,1) both; }
+.bit-petal { border-radius: 0 70% 0 70%; width: 14%; height: 14%; }
+.bit-leaf  { border-radius: 0 60% 0 60%; width: 13%; height: 9%; }
+.bit-spark { width: 9%; height: 9%; border-radius: 2px; transform: rotate(45deg); }
+.bit-drop  { border-radius: 50% 50% 50% 0; width: 9%; height: 9%; }
+.bit-dirt  { width: 9%; height: 8%; }
+@keyframes bitOut { 0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }
+                    70% { opacity: 1; }
+                    100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1) rotate(var(--br)); } }
+.pcard.landed .face { animation: none; }
+/* A linked card answers the combo with a little hop. */
+.pcard.ping { animation: ping 460ms cubic-bezier(.3,.7,.4,1); }
+@keyframes ping { 0%, 100% { transform: none; } 35% { transform: translateY(-8%) scale(1.08, 0.95); } 65% { transform: scale(0.97, 1.04); } }
+
+/* Combo trail: glowing dots fade in along the link, a bee flies the path. */
+.fxlayer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.trail { position: absolute; left: -1.3vh; top: -1.3vh; width: 2.6vh; height: 2.6vh; border-radius: 50%;
+         background: radial-gradient(circle, #fffbe6 0 30%, rgba(246, 210, 110, 0.75) 45%, rgba(246, 210, 110, 0) 72%);
+         opacity: 0; animation: trailDot 900ms ease-out both; }
+@keyframes trailDot { 0% { opacity: 0; } 25% { opacity: 1; } 70% { opacity: 0.9; } 100% { opacity: 0; } }
+.trailbee { position: absolute; left: -2.2vh; top: -2.2vh; width: 4.4vh; height: 4.4vh; opacity: 0;
+            animation: beeFly 620ms ease-in-out both; }
+.trailbee .art { transform: scaleX(var(--fl, 1)); }
+@keyframes beeFly {
+  0%   { opacity: 0; transform: translate(var(--x1), var(--y1)) scale(0.6); }
+  15%  { opacity: 1; }
+  50%  { transform: translate(var(--xm), var(--ym)) scale(1.1); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x2), var(--y2)) scale(0.8); }
+}
+.gscore { display: inline-block; }
+.gscore.bump { animation: bump 420ms cubic-bezier(.3,.7,.4,1); }
+@keyframes bump { 0%, 100% { transform: none; } 40% { transform: scale(1.3) rotate(-4deg); } 70% { transform: scale(0.95) rotate(2deg); } }
 
 /* Season tally + goal ribbon */
 .tally { display: flex; justify-content: center; gap: 1.6vh; font-size: 2.5vh; color: var(--muted); margin-top: 1vh; height: 3.4vh; align-items: center; }
