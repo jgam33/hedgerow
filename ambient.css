@@ -12,8 +12,7 @@
 /* Wings: tiny CSS loops (period set per critter so nothing flaps in sync). */
 .c-bee .wing, .visitor .wing { transform-origin: 20px 12px; animation: buzz var(--flap, 110ms) linear infinite alternate; }
 @keyframes buzz { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
-.c-fly .wl { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
-.c-fly .wr { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
+.c-fly .wings { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
 @keyframes flapL { from { transform: scaleX(1); } to { transform: scaleX(0.22); } }
 .c-dragon .wing { transform-origin: 26px 15px; animation: buzz var(--flap, 70ms) linear infinite alternate; }
 .c-snail .sbody { transform-origin: 40px 27px; animation: inch 2.6s ease-in-out infinite; }
@@ -36,25 +35,37 @@
   100% { opacity: 0; transform: translate(80%, -220%) rotate(14deg); }
 }
 
-/* Drifting particles: outer element falls/rises, inner one sways and spins. */
+/* Drifting particles: one element each — the fall, side-to-side sway and spin are one keyframe. */
 .particle { top: 0; animation: fall var(--dur, 16s) linear infinite; opacity: 0.9; }
-.particle .pin { width: 100%; height: 100%; animation: sway var(--sway, 3.4s) ease-in-out infinite alternate; }
 @keyframes fall {
-  0%   { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  0%   { transform: translate3d(0, -6vh, 0) rotate(0); opacity: 0; }
   8%   { opacity: 0.9; }
+  20%  { transform: translate3d(calc(var(--dx, 0) * 0.2 + var(--sw, 2vh)), 16vh, 0) rotate(calc(var(--rot, 120deg) * 0.2)); }
+  40%  { transform: translate3d(calc(var(--dx, 0) * 0.4 - var(--sw, 2vh)), 37vh, 0) rotate(calc(var(--rot, 120deg) * 0.4)); }
+  60%  { transform: translate3d(calc(var(--dx, 0) * 0.6 + var(--sw, 2vh)), 58vh, 0) rotate(calc(var(--rot, 120deg) * 0.6)); }
+  80%  { transform: translate3d(calc(var(--dx, 0) * 0.8 - var(--sw, 2vh)), 80vh, 0) rotate(calc(var(--rot, 120deg) * 0.8)); }
   92%  { opacity: 0.9; }
-  100% { transform: translate3d(var(--dx, 0), 106vh, 0); opacity: 0; }
+  100% { transform: translate3d(var(--dx, 0), 106vh, 0) rotate(var(--rot, 120deg)); opacity: 0; }
 }
-@keyframes sway { from { transform: translateX(-2.2vh) rotate(0deg); } to { transform: translateX(2.2vh) rotate(var(--rot, 120deg)); } }
-.p-pollen, .p-firefly { animation-name: rise; }
+.p-pollen { animation-name: rise; }
+.p-firefly { animation-name: riseGlow; }
 @keyframes rise {
   0%   { transform: translate3d(0, 100vh, 0); opacity: 0; }
   15%  { opacity: 0.85; }
+  35%  { transform: translate3d(calc(var(--dx, 0) * 0.35 + var(--sw, 2vh)), 72vh, 0); }
+  65%  { transform: translate3d(calc(var(--dx, 0) * 0.65 - var(--sw, 2vh)), 44vh, 0); }
   85%  { opacity: 0.85; }
   100% { transform: translate3d(var(--dx, 0), 20vh, 0); opacity: 0; }
 }
-.p-firefly .pin { animation: glow 2.6s ease-in-out infinite alternate; }
-@keyframes glow { from { opacity: 0.25; transform: scale(0.8); } to { opacity: 1; transform: scale(1.1); } }
+@keyframes riseGlow {
+  0%   { transform: translate3d(0, 100vh, 0); opacity: 0; }
+  12%  { opacity: 1; } 20% { opacity: 0.25; } 30% { opacity: 1; }
+  35%  { transform: translate3d(calc(var(--dx, 0) * 0.35 + var(--sw, 2vh)), 72vh, 0); }
+  42%  { opacity: 0.3; } 52% { opacity: 1; } 62% { opacity: 0.3; }
+  65%  { transform: translate3d(calc(var(--dx, 0) * 0.65 - var(--sw, 2vh)), 44vh, 0); }
+  74%  { opacity: 1; } 84% { opacity: 0.35; } 92% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 0), 20vh, 0); opacity: 0; }
+}
 
 /* Scenery */
 .daylight { position: absolute; inset: 0; transition: opacity 8s ease; }

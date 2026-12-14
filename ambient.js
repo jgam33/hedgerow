@@ -47,7 +47,7 @@ var HAmbient = (function () {
     var wing = '<path d="M20 17 C10 2 0 4 3 14 C5 20 12 19 20 18Z" fill="' + p[0] + '" stroke="' + INK + '" stroke-width="1.3"/>' +
       '<path d="M20 18 C11 20 6 28 11 31 C15 33 19 26 20 19Z" fill="' + p[1] + '" stroke="' + INK + '" stroke-width="1.3"/>' +
       '<circle cx="9" cy="11" r="2.3" fill="' + p[2] + '" opacity=".7"/><circle cx="12" cy="26" r="1.6" fill="#fff" opacity=".8"/>';
-    return '<svg viewBox="0 0 40 34"><g class="wl">' + wing + '</g><g class="wr"><g transform="translate(40 0) scale(-1 1)">' + wing + '</g></g>' +
+    return '<svg viewBox="0 0 40 34"><g class="wings">' + wing + '<g transform="translate(40 0) scale(-1 1)">' + wing + '</g></g>' +
       '<rect x="18.6" y="9" width="2.8" height="18" rx="1.4" fill="' + INK + '"/>' +
       '<path d="M19.5 9.5q-3 -6 -6 -7M20.5 9.5q3 -6 6 -7" fill="none" stroke="' + INK + '" stroke-width="1"/></svg>';
   }
@@ -81,7 +81,7 @@ var HAmbient = (function () {
     if (phone) return { bees: 0, flies: 1, parts: 3, idle: 2, rays: false, parallax: false, ladybug: false, snail: false, dragon: false };
     return lite
       ? { bees: 1, flies: 1, parts: 4, idle: 3, rays: false, parallax: false, ladybug: false, snail: false, dragon: false }
-      : { bees: 3, flies: 2, parts: 8, idle: 5, rays: true, parallax: true, ladybug: true, snail: true, dragon: true };
+      : { bees: 2, flies: 2, parts: 6, idle: 4, rays: true, parallax: true, ladybug: true, snail: true, dragon: true };
   }
   function applyTier(t) {
     tier = t;
@@ -89,26 +89,30 @@ var HAmbient = (function () {
     document.documentElement.classList.toggle('fx-full', t === 'full');
     rebuild();
   }
-  function measure() {
-    // Measure only while the page is actually visible (hidden tabs report ~0 fps).
-    if (mode !== 'auto') return;
-    if (document.visibilityState !== 'visible') { setTimeout(measure, 2000); return; }
-    var frames = 0, t0 = performance.now();
-    function f(t) {
-      frames++;
-      if (t - t0 < 3500) { requestAnimationFrame(f); return; }
-      var fps = frames / ((t - t0) / 1000);
-      if (fps < 5) { setTimeout(measure, 2000); return; }     // throttled/background — try later
+  // Auto tier: watch the real frame rate all game long (not just at load, when the
+  // screen is light). Two slow readings in a row (under 28 fps) drop to Lite.
+  // Readings that overlap a hidden page or a quiet period are ignored.
+  var mon = { frames: 0, t0: 0, dirty: false, strikes: 0 };
+  function monitor(t) {
+    if (!mon.t0) { mon.t0 = t; mon.frames = 0; mon.dirty = false; return; }
+    mon.frames++;
+    if (quiet || document.visibilityState !== 'visible') mon.dirty = true;
+    if (t - mon.t0 < 4000) return;
+    var fps = mon.frames / ((t - mon.t0) / 1000);
+    if (!mon.dirty && fps > 3) {
       measured = Math.round(fps);
-      if (mode === 'auto') applyTier(fps < 28 ? 'lite' : 'full');
-      if (window.HAmbientChanged) window.HAmbientChanged();
+      if (mode === 'auto' && tier === 'full') {
+        mon.strikes = fps < 28 ? mon.strikes + 1 : 0;
+        if (mon.strikes >= 2) { applyTier('lite'); if (window.HAmbientChanged) window.HAmbientChanged(); }
+      }
     }
-    requestAnimationFrame(f);
+    mon.t0 = t; mon.frames = 0; mon.dirty = false;
   }
+  function measure() { mon.t0 = 0; mon.strikes = 0; }
   function setMode(m) {
     mode = m;
     try { localStorage.setItem(KEY, m); } catch (e) {}
-    if (m === 'auto') { applyTier(measured != null && measured < 28 ? 'lite' : 'full'); if (measured == null) measure(); }
+    if (m === 'auto') { measure(); applyTier(measured != null && measured < 28 ? 'lite' : 'full'); }
     else applyTier(m);
   }
   function cycleMode() { setMode(mode === 'auto' ? 'full' : mode === 'full' ? 'lite' : 'auto'); return label(); }
@@ -298,7 +302,7 @@ var HAmbient = (function () {
   function partKind() { return season === 0 ? 'petal' : season === 1 ? (Math.random() < 0.5 ? 'firefly' : 'pollen') : 'leaf'; }
   function makeParticle(i) {
     var k = partKind();
-    var p = el('particle p-' + k, '<div class="pin">' + PART[k]() + '</div>');
+    var p = el('particle p-' + k, PART[k]());
     randomizeParticle(p, k, true);
     p.addEventListener('animationiteration', function (e) { if (e.target === p) randomizeParticle(p, p.dataset.k, false); });
     return p;
@@ -310,7 +314,7 @@ var HAmbient = (function () {
     p.style.left = rnd(0, 100) + 'vw';
     var dur = k === 'leaf' ? rnd(11, 17) : k === 'petal' ? rnd(14, 22) : rnd(16, 26);
     p.style.setProperty('--dur', dur + 's');
-    p.style.setProperty('--sway', rnd(2.4, 4.8) + 's');
+    p.style.setProperty('--sw', (rnd(1.6, 3.2) * (Math.random() < 0.5 ? -1 : 1)) + 'vh');
     p.style.setProperty('--dx', rnd(-18, 18) + 'vw');
     p.style.setProperty('--rot', rnd(-300, 300) + 'deg');
     if (first) p.style.animationDelay = -rnd(0, dur) + 's';
@@ -338,13 +342,13 @@ var HAmbient = (function () {
     var b = budget();
     if (phone) return;
     el('daylight dl-morning', '', sky); el('daylight dl-golden', '', sky);
-    if (b.rays) { el('ray r1', '', sky); el('ray r2', '', sky); }
-    for (var i = 0; i < 3; i++) {
+    if (b.rays) el('ray r1', '', sky);
+    for (var i = 0; i < 2; i++) {
       var c = el('cloud' + (b.parallax ? ' drift' : ''), CLOUD, sky);
       c.style.top = rnd(1, 9) + 'vh'; c.style.width = rnd(14, 22) + 'vh';
       c.style.setProperty('--dur', rnd(110, 170) + 's');
       c.style.animationDelay = -rnd(0, 150) + 's';
-      if (!b.parallax) c.style.left = (15 + i * 30 + rnd(-5, 5)) + 'vw';
+      if (!b.parallax) c.style.left = (20 + i * 45 + rnd(-5, 5)) + 'vw';
     }
     var gb = el('grass gback' + (b.parallax ? ' sway' : ''), grassSVG('#aec596', 50, 3, 80), sky);
     var gf = el('grass gfront' + (b.parallax ? ' sway' : ''), grassSVG('#8fae7a', 42, 9, 110), sky);
@@ -376,6 +380,7 @@ var HAmbient = (function () {
     requestAnimationFrame(frame);
     var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
     lastT = t;
+    monitor(t);
     if (quiet) return;
     for (var i = 0; i < critters.length; i++) critters[i].step(dt, t);
   }
@@ -403,7 +408,7 @@ var HAmbient = (function () {
     if (!back) return;
     var b = budget();
     // Swap particle kinds gradually as each one finishes its fall.
-    particles.forEach(function (p) { p.dataset.k = partKind(); p.querySelector('.pin').innerHTML = PART[p.dataset.k](); p.className = 'particle p-' + p.dataset.k; randomizeParticle(p, p.dataset.k, false); });
+    particles.forEach(function (p) { p.dataset.k = partKind(); p.innerHTML = PART[p.dataset.k](); p.className = 'particle p-' + p.dataset.k; randomizeParticle(p, p.dataset.k, false); });
     var hasDragon = critters.some(function (c) { return c.kind === 'dragon'; });
     if (b.dragon && s === 1 && !hasDragon) critters.push(new Flyer('dragon'));
     if (s !== 1 && hasDragon) critters = critters.filter(function (c) { if (c.kind === 'dragon') { c.remove(); return false; } return true; });
@@ -498,7 +503,6 @@ var HAmbient = (function () {
     document.documentElement.classList.add(tier === 'lite' ? 'fx-lite' : 'fx-full');
     rebuild();
     running = true; requestAnimationFrame(frame);
-    if (mode === 'auto') setTimeout(measure, 1500);
   }
 
   return {

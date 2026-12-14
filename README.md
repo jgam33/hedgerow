@@ -33,10 +33,12 @@ Live: **https://jgam33.github.io/hedgerow/host.html** (open on the TV)
 | `host.html` / `host.js` / `host.css` | TV. Owns the room and the game (authoritative). |
 | `play.html` / `play.js` / `play.css` | Phone controller. Sends intents only: pick, undo, lock, host commands. |
 | `rules.js` | All game rules, scoring, goals, game flow and bots. Shared by the TV, phones, tests and simulator. |
-| `art.js` | Card illustrations as inline SVG symbols. |
+| `art.js` | Storybook card illustrations as inline SVG symbols, in layers so parts can move. |
+| `ambient.js` / `ambient.css` | Garden life: critters, drifting particles, sky and grass, card idle animations, season sweeps, festival dressing, and the Auto/Full/Lite quality tier. |
 | `sound.js` | Soft Web Audio sound effects and the TV's ambient loop, with mute. |
 | `common.js` / `common.css` | Shared settings and styling. |
 | `dev.html` | Dev mode: the TV and 2 phones on one page. |
+| `tools/art.html` | Dev gallery of every card; click one to play its idle animation. |
 | `tests/rules.test.js` | Scoring and rules unit tests. |
 | `tools/sim.js` | Headless bot playtest and balance report. |
 
@@ -46,7 +48,16 @@ There's no build step. PeerJS, `qrcode-generator` and the fonts load from CDNs.
 
 - **TV remote:** OK presses the focused button: Start, Next, Skip, Next season, Harvest Festival or Rematch. D-pad left and right move between buttons. ♪ toggles sound.
 - **Host phone:** the first person to join is the host. Their phone also gets Start, Next/Skip, Next season and Rematch, so the remote is optional.
+- **Effects (✦ button on the TV):** cycles Auto → Full → Lite. Auto starts in Full and watches the frame rate. If it stays under 28 fps, Auto drops to Lite, which shows fewer critters, no parallax or light rays, and fewer moving cards. For testing, `host.html?fx=lite` or `?fx=full` forces a tier.
 - **Sound:** the TV plays a quiet ambient loop after the first button press. Phones play small effects. Each device has its own mute button.
+
+## How the animation stays light on Fire TV
+
+- Only `transform` and `opacity` ever animate. There are no animated filters, shadows or layout changes.
+- Critters move with one shared animation loop. Wings, particles, grass and clouds are small CSS loops.
+- Critters fly behind the boards on paths through the margins, so they never cover text or scores.
+- About 25 things move at once in Full and about 10 in Lite. A scheduler wakes only a few cards at a time.
+- Ambient life pauses during reveals, season tallies and the festival count-up.
 
 ## Reliability
 

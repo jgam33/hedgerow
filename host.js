@@ -736,7 +736,7 @@
       if (ph === 'picking') {
         if (gp.locked) { st.className = 'gstatus ready'; st.textContent = 'Ready ✓'; }
         else if (!here) { st.className = 'gstatus missing'; st.textContent = 'Missing — rejoin with code ' + code; }
-        else { st.className = 'gstatus'; st.innerHTML = 'Choosing<span class="dotty"><span>.</span><span>.</span><span>.</span></span>'; }
+        else { st.className = 'gstatus'; st.innerHTML = 'Choosing<span class="dotty">…</span>'; }
       } else if (ph === 'reveal') {
         st.className = 'gstatus'; st.textContent = '';
       }
