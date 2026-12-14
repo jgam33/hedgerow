@@ -94,6 +94,15 @@ var HAmbient = (function () {
     '<circle cx="30" cy="48" r="2.6" fill="' + INK + '"/>' +
     '<path d="M19 31 q3 -3 6 0 M35 31 q3 -3 6 0" stroke="' + INK + '" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
 
+  // Perf: a wing animated inside an SVG makes the whole drawing repaint every frame.
+  // Split the moving part into its own little <svg> so flapping is a cheap layer transform.
+  function split(svg, cls, front) {
+    var m = svg.match(/^<svg viewBox="([^"]+)">([\s\S]*)<\/svg>$/), re = new RegExp('<g class="' + cls + '">([\\s\\S]*?)</g>');
+    var w = m[2].match(re), body = '<svg viewBox="' + m[1] + '">' + m[2].replace(re, '') + '</svg>';
+    var wing = '<svg class="wl wl-' + cls + '" viewBox="' + m[1] + '">' + w[1] + '</svg>';
+    return front ? body + wing : wing + body;
+  }
+
   var PART = {
     petal: function () { var c = pick(['#f2c4c6', '#f7d9d4', '#eab0b6', '#fbe5e0']); return '<svg viewBox="0 0 20 20"><path d="M10 2 C16 6 16 14 10 18 C4 14 4 6 10 2Z" fill="' + c + '"/><path d="M10 4 C12 8 12 12 10 15" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none"/></svg>'; },
     pollen: function () { return '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4" fill="#f6dc7a"/><circle cx="10" cy="10" r="8" fill="#f6dc7a" opacity=".25"/></svg>'; },
@@ -109,7 +118,7 @@ var HAmbient = (function () {
     // Lite is roughly what Full was in Phase 3; Full spends the headroom.
     return lite
       ? { bees: 2, flies: 2, pairs: 0, parts: 6, idle: 4, rays: false, parallax: false, ladybug: true, snail: true, dragon: true, birds: 0, peek: 0, wind: 1 }
-      : { bees: 4, flies: 1, pairs: 2, parts: 10, idle: 6, rays: true, parallax: true, ladybug: true, snail: true, dragon: true, birds: 1, peek: 1, wind: 2 };
+      : { bees: 3, flies: 0, pairs: 2, parts: 10, idle: 4, rays: true, parallax: true, ladybug: true, snail: true, dragon: true, birds: 1, peek: 1, wind: 2 };
   }
   function applyTier(t) {
     tier = t;
@@ -189,7 +198,7 @@ var HAmbient = (function () {
   // ---------- flying critters (bees, butterflies, dragonfly) ----------
   function Flyer(kind) {
     this.kind = kind;
-    var html = kind === 'bee' ? BEE : kind === 'dragon' ? DRAGON : butterflySVG(pick(FLY_PAL));
+    var html = kind === 'bee' ? split(BEE, 'wing') : kind === 'dragon' ? split(DRAGON, 'wing') : butterflySVG(pick(FLY_PAL));
     this.size = (kind === 'bee' ? 4.6 : kind === 'dragon' ? 7 : 5.8) * BIG;
     this.el = el('critter c-' + kind, html);
     this.el.style.width = this.size + 'vh'; this.el.style.height = this.size * (kind === 'dragon' ? 0.5 : 0.8) + 'vh';
@@ -286,7 +295,7 @@ var HAmbient = (function () {
   function visitor(plot, done) {
     var r = plot.getBoundingClientRect();
     if (!r.width) { done(); return; }
-    var v = el('visitor', '<div class="vb">' + BEE + '</div>', top);
+    var v = el('visitor', '<div class="vb">' + split(BEE, 'wing') + '</div>', top);
     var s = Math.max(2.4 * vh, r.width * (BIG > 1 ? 0.48 : 0.3));
     v.style.width = s + 'px'; v.style.height = s * 0.75 + 'px';
     v.style.transform = 'translate3d(' + (r.right - s * 0.95).toFixed(1) + 'px,' + (r.top - s * 0.05).toFixed(1) + 'px,0)';
@@ -296,7 +305,7 @@ var HAmbient = (function () {
   // ---------- crawlers ----------
   function Crawler(kind) {
     this.kind = kind; this.wait = rnd(8, 30); this.active = false;
-    this.el = el('critter c-' + kind, kind === 'snail' ? SNAIL : LADY, kind === 'ladybug' ? top : back);
+    this.el = el('critter c-' + kind, kind === 'snail' ? split(SNAIL, 'sbody') : LADY, kind === 'ladybug' ? top : back);
     this.el.style.opacity = '0';
     if (BIG > 1) { this.el.style.width = (kind === 'snail' ? 10.5 : 3.6) + 'vh'; this.el.style.height = (kind === 'snail' ? 6.3 : 3.6) + 'vh'; }
   }
@@ -355,7 +364,7 @@ var HAmbient = (function () {
   // A robin that flies across the sky and sometimes perches on the fence for a while.
   function Bird() {
     this.kind = 'bird'; this.wait = rnd(5, 14); this.state = 'off'; this.size = 7.5;
-    this.el = el('critter c-bird', BIRD); this.el.style.opacity = '0';
+    this.el = el('critter c-bird', split(BIRD, 'bwing', true)); this.el.style.opacity = '0';
     this.w = 7.5 * vh; this.el.style.width = '7.5vh'; this.el.style.height = (7.5 * 44 / 60) + 'vh';
   }
   Bird.prototype.perchSpot = function () {
@@ -603,14 +612,16 @@ var HAmbient = (function () {
       l.style.left = (fx * 100) + 'vw'; l.style.top = (y * 9) + 'vh';
       l.style.setProperty('--ld', (1300 + i * 280) + 'ms'); l.style.setProperty('--li', i);
     });
-    var nconf = tier === 'lite' ? 8 : 18;
-    for (var c = 0; c < nconf; c++) {
+    var nconf = tier === 'lite' ? 8 : 14, d0 = deco;
+    for (var c = 0; c < nconf; c++) setTimeout(function (c) {
+      if (deco !== d0) return;
       var p = el('confetti', PART[c % 3 === 0 ? 'blossom' : 'petal'](), deco);
-      var s = rnd(1.8, 3.2) * vh;
+      var s = rnd(2.4, 4) * vh;
       p.style.width = s + 'px'; p.style.height = s + 'px'; p.style.left = rnd(0, 98) + 'vw';
       p.style.setProperty('--dx', rnd(-12, 12) + 'vw'); p.style.setProperty('--rot', rnd(-540, 540) + 'deg');
-      p.style.animationDelay = rnd(600, 2600) + 'ms'; p.style.animationDuration = rnd(3600, 5600) + 'ms';
-    }
+      p.style.animationDuration = rnd(3600, 5600) + 'ms';
+      setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 5800);
+    }.bind(null, c), rnd(600, 2600));
   }
 
   function setFestival(on, winner) {
@@ -678,7 +689,7 @@ var HAmbient = (function () {
       el('trwash', '', box);
       var tw = el('twister', '<div class="funnel"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M0 0 H100 L58 200 H42Z" fill="rgba(214,150,90,.28)"/>' +
         '<path d="M8 20 Q50 34 92 20 M16 60 Q50 72 84 60 M26 100 Q50 110 74 100 M34 140 Q50 148 66 140 M40 176 Q50 182 60 176" stroke="rgba(150,90,50,.45)" stroke-width="3" fill="none"/></svg></div>', box);
-      var nl = lite ? 14 : 40;
+      var nl = lite ? 12 : 24;
       for (i = 0; i < nl; i++) {
         var h = i / nl, row = el('trow', '', tw), lf = el('tleaf', PART.leaf(), row);
         row.style.top = (h * 92) + 'vh';
@@ -693,17 +704,20 @@ var HAmbient = (function () {
   function festivalExtras(winner) {
     if (!deco || phone) return;
     var lite = tier === 'lite', i, j;
-    var shots = lite ? 3 : 8, cols = ['#f2c4c6', '#f6dd84', '#c8b6e2', '#a9cbe0', '#f6b9a0'];
-    for (i = 0; i < shots; i++) {
-      var fw = el('firework', '', deco);
+    var shots = lite ? 3 : 6, cols = ['#f2c4c6', '#f6dd84', '#c8b6e2', '#a9cbe0', '#f6b9a0'];
+    // Each firework is built only when it goes off (waiting elements still cost a layer each).
+    function firework(i) {
+      if (!deco) return;
+      var fw = el('firework', '', deco), nb = lite ? 8 : 10;
       fw.style.left = rnd(8, 92) + 'vw'; fw.style.top = rnd(8, 26) + 'vh';
-      var nb = lite ? 8 : 14, d = 1800 + i * 600 + rnd(0, 300);
-      for (j = 0; j < nb; j++) {
+      for (var j = 0; j < nb; j++) {
         var b = el('fwbit', PART.petal().replace(/#f[0-9a-f]{5}/g, cols[(i + j) % cols.length]), fw), a = j / nb * Math.PI * 2;
         b.style.setProperty('--fx', (Math.cos(a) * rnd(15, 22)).toFixed(1) + 'vh'); b.style.setProperty('--fy', (Math.sin(a) * rnd(15, 22)).toFixed(1) + 'vh');
-        b.style.setProperty('--fr', (a * 57).toFixed(0) + 'deg'); b.style.animationDelay = d + 'ms';
+        b.style.setProperty('--fr', (a * 57).toFixed(0) + 'deg');
       }
+      setTimeout(function () { if (fw.parentNode) fw.parentNode.removeChild(fw); }, 2000);
     }
+    for (i = 0; i < shots; i++) setTimeout(firework.bind(null, i), 1800 + i * 1100 + rnd(0, 300));
     if (winner) {
       var r = winner.getBoundingClientRect();
       var glow = el('winglow', '', fore);

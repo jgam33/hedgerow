@@ -134,33 +134,39 @@ var HScene = (function () {
     var full = !opts.lite;
     ['morning', 'noon', 'golden', 'dusk'].forEach(function (k) { skies[k] = el('sky sky-' + k, '', root); });
     sun = el('sun', '', root);
+    // Perf: every drifting layer is a full-screen composite each frame, so only the
+    // two that sell the depth most (trees and the foreground frame) drift.
     var drift = full ? ' drift' : '';
-    var clouds = el('sc-clouds' + drift, '', root);
+    var clouds = el('sc-clouds', '', root);
     for (var i = 0; i < 3; i++) {
       var c = el('cloud' + (full ? ' move' : ''), '<svg viewBox="0 0 120 50"><path d="M14 42 Q0 42 4 30 Q8 20 22 24 Q24 8 42 10 Q54 0 68 10 Q84 4 90 18 Q108 16 112 30 Q118 42 102 42Z" fill="#fff" stroke="#e6dccb" stroke-width="2"/><path d="M14 42 Q30 34 52 39 Q80 32 102 42Z" fill="#efe6d6"/></svg>', clouds);
-      c.style.top = (2 + i * 5) + 'vh'; c.style.width = (18 + i * 5) + 'vh';
+      c.style.top = (1.5 + i * 3.5) + 'vh'; c.style.width = (18 + i * 5) + 'vh';
       c.style.setProperty('--dur', (140 + i * 40) + 's'); c.style.animationDelay = -(i * 55) + 's';
       if (!full) c.style.left = (18 + i * 30) + 'vw';
     }
-    el('sc-layer sc-far' + drift, farHills(), root);
-    seasonLayers = [0, 1, 2].map(function (s) { var t = el('sc-layer sc-trees' + drift + (s === 0 ? ' on' : ''), trees(s), root); return t; });
-    el('sc-layer sc-fence' + drift, fence(), root);
-    el('sc-layer sc-cottage' + drift, cottage(), root);
-    windows = el('sc-layer sc-cottage sc-windows' + drift, svg('<circle cx="205" cy="297" r="46" fill="#ffd76b" opacity=".45"/><circle cx="365" cy="297" r="46" fill="#ffd76b" opacity=".45"/>' +
-      '<rect x="184" y="280" width="42" height="34" rx="4" fill="#ffc94a"/><rect x="344" y="280" width="42" height="34" rx="4" fill="#ffc94a"/>'), root);
-    if (full) for (var k = 0; k < 3; k++) { var sm = el('smoke', '', root); sm.style.animationDelay = (k * 2.2) + 's'; smoke.push(sm); }
-    el('sc-layer sc-hedge' + drift, hedges(), root);
+    // Perf: all the static scenery is ONE drawing (hills, seasonal trees, fence, cottage,
+    // lit windows, hedge), so the compositor blends one full-screen layer, not seven.
+    function inner(x) { return x.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''); }
+    var body = inner(farHills()) +
+      [0, 1, 2].map(function (k) { return '<g class="tg" style="opacity:' + (k === 0 ? 1 : 0) + '">' + inner(trees(k)) + '</g>'; }).join('') +
+      inner(fence()) + inner(cottage()) +
+      '<g class="wins" style="opacity:0"><circle cx="205" cy="297" r="46" fill="#ffd76b" opacity=".45"/><circle cx="365" cy="297" r="46" fill="#ffd76b" opacity=".45"/>' +
+      '<rect x="184" y="280" width="42" height="34" rx="4" fill="#ffc94a"/><rect x="344" y="280" width="42" height="34" rx="4" fill="#ffc94a"/></g>' +
+      inner(hedges());
+    var stat = el('sc-static', svg(body), root);
+    seasonLayers = Array.prototype.slice.call(stat.querySelectorAll('.tg'));
+    windows = stat.querySelector('.wins');
     golden = el('tint tint-golden', '', root);
     shade = el('tint tint-dusk', '', root);
+    if (full) for (var k = 0; k < 3; k++) { var sm = el('smoke', '', root); sm.style.animationDelay = (k * 2.2) + 's'; smoke.push(sm); }
     // In front of the critters:
     el('sc-layer sc-fore' + drift, foreground(), fore);
-    el('boardglow', '', fore);
-    if (full) for (var d = 0; d < 5; d++) {
+    var lightEl = el('lightfx', '', fore);   // warm glow behind the boards + vignette, one static layer
+    if (full) for (var d = 0; d < 3; d++) {
       var dp = el('dapple', '', fore);
-      dp.style.left = (8 + d * 19) + 'vw'; dp.style.top = (d % 2 ? 62 : 18) + 'vh';
+      dp.style.left = (10 + d * 32) + 'vw'; dp.style.top = (d % 2 ? 60 : 22) + 'vh';
       dp.style.animationDelay = -(d * 7) + 's'; dp.style.animationDuration = (26 + d * 5) + 's';
     }
-    el('vignette', '', fore);
   }
 
   // p: 0 morning → 0.33 midday → 0.66 golden hour → 1 dusk
@@ -179,7 +185,7 @@ var HScene = (function () {
     windows.style.opacity = p > 0.7 ? '1' : '0';
   }
   function setSeason(s) {
-    seasonLayers.forEach(function (l, i) { l.classList.toggle('on', i === s); });
+    seasonLayers.forEach(function (l, i) { l.style.opacity = i === s ? 1 : 0; });
   }
   return { build: build, setTime: setTime, setSeason: setSeason };
 })();

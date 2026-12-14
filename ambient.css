@@ -11,12 +11,14 @@
 .critter { transition: opacity 500ms ease; }
 
 /* Wings: tiny CSS loops (period set per critter so nothing flaps in sync). */
-.c-bee .wing, .visitor .wing { transform-origin: 20px 12px; animation: buzz var(--flap, 110ms) linear infinite alternate; }
+.critter > svg, .vb > svg { position: absolute; left: 0; top: 0; }
+.vb { position: relative; }
+.c-bee .wl, .visitor .wl { transform-origin: 50% 40%; animation: buzz var(--flap, 110ms) linear infinite alternate; }
 @keyframes buzz { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
-.c-fly .wings { transform-origin: 20px 18px; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
+.c-fly > svg { transform-origin: 50% 53%; animation: flapL var(--flap, 320ms) ease-in-out infinite alternate; }
 @keyframes flapL { from { transform: scaleX(1); } to { transform: scaleX(0.22); } }
-.c-dragon .wing { transform-origin: 26px 15px; animation: buzz var(--flap, 70ms) linear infinite alternate; }
-.c-snail .sbody { transform-origin: 40px 27px; animation: inch 2.6s ease-in-out infinite; }
+.c-dragon .wl { transform-origin: 43% 50%; animation: buzz var(--flap, 70ms) linear infinite alternate; }
+.c-snail .wl { transform-origin: 80% 90%; animation: inch 2.6s ease-in-out infinite; }
 @keyframes inch { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.08); } }
 .visitor { width: 3.6vh; height: 2.7vh; }
 .c-ladybug { width: 2.3vh; height: 2.3vh; }
@@ -146,8 +148,14 @@
 .sc-clouds { position: absolute; inset: 0; }
 .sc-layer { position: absolute; left: -3vw; right: -3vw; top: 0; bottom: 0; }
 .sc-layer svg { display: block; width: 100%; height: 100%; }
+.sc-static { position: absolute; inset: 0; }
+.sc-static svg { display: block; width: 100%; height: 100%; }
+.sc-static .tg { transition: opacity 2.5s ease; }
+.sc-static .wins { transition: opacity 4s ease; }
 .sc-trees { opacity: 0; transition: opacity 2.5s ease; }
 .sc-trees.on { opacity: 1; }
+.sc-trees:not(.on) { animation: none; visibility: hidden; transition: opacity 2.5s ease, visibility 0s 2.5s; }
+.sc-trees.on { visibility: visible; transition: opacity 2.5s ease, visibility 0s; }
 .sc-windows { opacity: 0; transition: opacity 4s ease; }
 .drift { animation: drift var(--dd, 40s) ease-in-out infinite alternate; }
 .sc-far.drift { --amp: 0.3vw; --dd: 46s; }
@@ -176,9 +184,10 @@
 
 /* ---------- Phase 3.5: more life ---------- */
 .c-bird { will-change: transform; }
-.c-bird.flying .bwing { transform-origin: 22px 20px; animation: bflap 170ms ease-in-out infinite alternate; }
+.c-bird .wl { transform-origin: 37% 45%; }
+.c-bird.flying .wl { animation: bflap 170ms ease-in-out infinite alternate; }
 @keyframes bflap { from { transform: none; } to { transform: scaleY(-0.7); } }
-.c-bird.perched svg { transform-origin: 50% 100%; animation: perch 2.2s ease-in-out infinite; }
+.c-bird.perched > svg { transform-origin: 50% 100%; animation: perch 2.2s ease-in-out infinite; }
 @keyframes perch { 0%, 55%, 100% { transform: none; } 62% { transform: translateY(-14%) scale(0.95, 1.06); } 70% { transform: scale(1.08, 0.92); }
                    80% { transform: rotate(14deg); } 86% { transform: none; } }
 
@@ -241,7 +250,7 @@
 
 /* ---------- festival extras ---------- */
 .firework { position: absolute; width: 0; height: 0; }
-.fwbit { position: absolute; left: -2.6vh; top: -2.6vh; width: 5.2vh; height: 5.2vh; opacity: 0; animation: fwbit 2300ms cubic-bezier(.1,.7,.3,1) both; }
+.fwbit { position: absolute; left: -2.6vh; top: -2.6vh; width: 5.2vh; height: 5.2vh; opacity: 0; animation: fwbit 1900ms cubic-bezier(.1,.7,.3,1) both; }
 .fwbit svg { display: block; width: 100%; height: 100%; }
 @keyframes fwbit { 0% { opacity: 1; transform: translate(0, 0) scale(0.3) rotate(0); } 60% { opacity: 1; }
                    100% { opacity: 0; transform: translate(var(--fx), calc(var(--fy) + 6vh)) scale(1) rotate(var(--fr)); } }
@@ -261,3 +270,8 @@
 .marcher.m4 { width: 8vh; height: 6vh; top: -3vh; }
 @keyframes march { from { transform: translateY(0) rotate(-5deg) scale(1.04, 0.96); } to { transform: translateY(-22%) rotate(5deg); } }
 .fx-quiet .scene-tr, .fx-quiet .scene-tr * { animation-play-state: running !important; }
+
+/* Board glow + vignette as one static layer. */
+.lightfx { position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 48%, rgba(40, 28, 16, 0) 58%, rgba(40, 28, 16, 0.38) 100%),
+              radial-gradient(ellipse 44vw 26vh at 50% 51%, rgba(255, 236, 170, 0.75) 0%, rgba(255, 230, 160, 0.4) 45%, rgba(255, 230, 160, 0) 100%); }

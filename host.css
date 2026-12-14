@@ -4,7 +4,9 @@ html, body { overflow: hidden; }
 body { background-color: var(--cream); }
 
 /* ---------- season palettes (cross-fade layers) ---------- */
-.bg { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1800ms ease; pointer-events: none; }
+/* The illustrated garden scene (scene.js) now paints the background, so these are off. */
+.bg { display: none; }
+.bg-unused { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1800ms ease; pointer-events: none; }
 .bg.on { opacity: 1; }
 .bg-0 { background: radial-gradient(ellipse at 8% 0%, rgba(230,166,170,0.30), transparent 45%),
                     radial-gradient(ellipse at 95% 100%, rgba(143,174,139,0.28), transparent 50%); }
@@ -272,8 +274,9 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
   background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 100%); transform: skewX(-12deg); }
 .pcard.arrive .front::after { animation: shine 900ms ease-out both; animation-delay: calc(var(--d, 0ms) + 760ms); }
 @keyframes shine { 0% { opacity: 1; transform: translateX(0) skewX(-12deg); } 100% { opacity: 1; transform: translateX(380%) skewX(-12deg); } }
-.fx-full .pcard[data-f="seasonal"]:not(.arrive) .front::after, .fx-full .pcard[data-f="lantern"]:not(.arrive) .front::after { animation: shimmer 7s ease-in-out infinite; animation-delay: var(--sd, 0s); }
-@keyframes shimmer { 0%, 70% { opacity: 0; transform: translateX(0) skewX(-12deg); } 72% { opacity: 0.8; } 100% { opacity: 0; transform: translateX(380%) skewX(-12deg); } }
+/* Rarer cards shimmer when the idle scheduler wakes them (so it shares the idle budget). */
+.pcard[data-f="seasonal"].idle .front::after, .pcard[data-f="lantern"].idle .front::after { animation: shimmer var(--idur, 3s) ease-in-out both; }
+@keyframes shimmer { 0%, 30% { opacity: 0; transform: translateX(0) skewX(-12deg); } 34% { opacity: 0.85; } 75%, 100% { opacity: 0; transform: translateX(380%) skewX(-12deg); } }
 .glint { position: absolute; width: 22%; height: 22%; pointer-events: none; opacity: 0; }
 
 /* Couch distance: idle motions are about twice as big on the TV as on phones. */
@@ -291,3 +294,5 @@ body.season-2 { --accent: #c4703f; --accent-deep: #94502a; }
 @keyframes aBobB    { 0%, 100% { transform: translateY(0) scale(1); } 24% { transform: translateY(-10px) scale(0.93, 1.09); } 44% { transform: translateY(0) scale(1.12, 0.88); } 60% { transform: translateY(-3px) scale(0.98, 1.02); } 74% { transform: translateY(0); } }
 @keyframes aRockB   { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-8deg); } 48% { transform: rotate(7deg); } 70% { transform: rotate(-3deg); } }
 @keyframes aBreatheB { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 0.95); } }
+
+.hint:empty { background: none; padding: 0; }
