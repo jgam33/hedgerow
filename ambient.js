@@ -20,7 +20,7 @@ var HAmbient = (function () {
   var forced = (location.search.match(/[?&]fx=(full|lite)/) || [])[1];
   if (forced) mode = forced;
 
-  var phone = false, back, top, sky, critters = [], particles = [], season = 0, quiet = false, quietTimer = null;
+  var phone = false, back, top, sky, fore, critters = [], particles = [], season = 0, quiet = false, quietTimer = null;
   var running = false, lastT = 0, W = innerWidth, H = innerHeight, vh = H / 100;
   var obstacleSel = '.garden, .slot.filled, .panel.on, .qr, .goal, .phonebox';
   var festivalOn = false, winnerEl = null;
@@ -338,21 +338,13 @@ var HAmbient = (function () {
   var CLOUD = '<svg viewBox="0 0 120 50"><path d="M14 42 Q0 42 4 30 Q8 20 22 24 Q24 8 42 10 Q54 0 68 10 Q84 4 90 18 Q108 16 112 30 Q118 42 102 42Z" fill="#fff" opacity=".75"/>' +
     '<path d="M14 42 Q30 36 52 40 Q80 34 102 42Z" fill="#e9e1cf" opacity=".5"/></svg>';
   function buildScenery() {
-    sky.innerHTML = '';
+    sky.innerHTML = ''; fore.innerHTML = '';
     var b = budget();
     if (phone) return;
-    el('daylight dl-morning', '', sky); el('daylight dl-golden', '', sky);
-    if (b.rays) el('ray r1', '', sky);
-    for (var i = 0; i < 2; i++) {
-      var c = el('cloud' + (b.parallax ? ' drift' : ''), CLOUD, sky);
-      c.style.top = rnd(1, 9) + 'vh'; c.style.width = rnd(14, 22) + 'vh';
-      c.style.setProperty('--dur', rnd(110, 170) + 's');
-      c.style.animationDelay = -rnd(0, 150) + 's';
-      if (!b.parallax) c.style.left = (20 + i * 45 + rnd(-5, 5)) + 'vw';
-    }
-    var gb = el('grass gback' + (b.parallax ? ' sway' : ''), grassSVG('#aec596', 50, 3, 80), sky);
-    var gf = el('grass gfront' + (b.parallax ? ' sway' : ''), grassSVG('#8fae7a', 42, 9, 110), sky);
-    gb.style.setProperty('--dur', '7s'); gf.style.setProperty('--dur', '5.2s');
+    HScene.build(sky, fore, { lite: !b.parallax });
+    var gf = el('grass gfront' + (b.parallax ? ' sway' : ''), grassSVG('#3f8a45', 42, 9, 110), fore);
+    gf.style.setProperty('--dur', '5.2s');
+    HScene.setSeason(season);
     setDaylight(lastDay);
   }
 
@@ -406,6 +398,7 @@ var HAmbient = (function () {
     if (s === season) return;
     season = s;
     if (!back) return;
+    if (!phone && window.HScene) HScene.setSeason(s);
     var b = budget();
     // Swap particle kinds gradually as each one finishes its fall.
     particles.forEach(function (p) { p.dataset.k = partKind(); p.innerHTML = PART[p.dataset.k](); p.className = 'particle p-' + p.dataset.k; randomizeParticle(p, p.dataset.k, false); });
@@ -414,11 +407,9 @@ var HAmbient = (function () {
     if (s !== 1 && hasDragon) critters = critters.filter(function (c) { if (c.kind === 'dragon') { c.remove(); return false; } return true; });
   }
   var lastDay = 0;
-  function setDaylight(p) {          // 0 = early morning … 1 = golden evening
+  function setDaylight(p) {          // 0 = morning … 0.66 golden hour … 1 = dusk (fireflies)
     lastDay = p;
-    var m = sky && sky.querySelector('.dl-morning'), g = sky && sky.querySelector('.dl-golden');
-    if (m) m.style.opacity = Math.max(0, 1 - p * 2.2).toFixed(2);
-    if (g) g.style.opacity = Math.max(0, (p - 0.35) / 0.65).toFixed(2);
+    if (!phone && sky && window.HScene) HScene.setTime(p);
   }
   function setQuiet(on, ms) {
     clearTimeout(quietTimer);
@@ -495,6 +486,8 @@ var HAmbient = (function () {
     sky = document.createElement('div'); sky.className = 'amb-sky'; sky.setAttribute('aria-hidden', 'true');
     back = document.createElement('div'); back.className = 'amb-back'; back.setAttribute('aria-hidden', 'true');
     top = document.createElement('div'); top.className = 'amb-top'; top.setAttribute('aria-hidden', 'true');
+    fore = document.createElement('div'); fore.className = 'amb-fore'; fore.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(fore, document.body.firstChild);
     document.body.insertBefore(back, document.body.firstChild);
     document.body.insertBefore(sky, document.body.firstChild);
     document.body.appendChild(top);

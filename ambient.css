@@ -1,8 +1,9 @@
 /* Hedgerow — ambient layers. Stacking: season bg (-1) < sky (0) < critters (1) < boards (2) < flourishes (3).
    Only transform and opacity animate. */
-.amb-sky, .amb-back, .amb-top { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.amb-sky, .amb-back, .amb-fore, .amb-top { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .amb-sky { z-index: 0; }
 .amb-back { z-index: 1; }
+.amb-fore { z-index: 1; }
 .amb-top { z-index: 30; }
 
 .critter, .particle, .visitor, .sweep { position: absolute; left: 0; top: 0; will-change: transform; }
@@ -133,3 +134,42 @@
 .fx-lite .flantern { animation: buntingIn 1100ms cubic-bezier(.3,.7,.4,1.3) both; }
 /* The festival dressing is part of the celebration, so it keeps moving while ambient life is quiet. */
 .fx-quiet .festdeco, .fx-quiet .festdeco * { animation-play-state: running !important; }
+
+/* ---------- illustrated garden scene (scene.js) ---------- */
+.sky { position: absolute; inset: 0; opacity: 0; transition: opacity 6s ease; }
+.sky-morning { background: linear-gradient(180deg, #a9dcf3 0%, #d9eff0 38%, #fbeccc 100%); }
+.sky-noon    { background: linear-gradient(180deg, #7cc4ee 0%, #c4e6f4 38%, #f6efd2 100%); }
+.sky-golden  { background: linear-gradient(180deg, #f2a86c 0%, #fbcf8e 36%, #fde6b6 100%); }
+.sky-dusk    { background: linear-gradient(180deg, #4f4a8c 0%, #a57fb0 38%, #f2ac8e 100%); }
+.sun { position: absolute; left: -15vh; top: -15vh; width: 30vh; height: 30vh; border-radius: 50%; transition: transform 6s ease;
+       background: radial-gradient(circle, #fffbe2 0 20%, rgba(255, 238, 170, 0.8) 28%, rgba(255, 226, 150, 0.25) 50%, rgba(255, 226, 150, 0) 70%); }
+.sc-clouds { position: absolute; inset: 0; }
+.sc-layer { position: absolute; left: -3vw; right: -3vw; top: 0; bottom: 0; }
+.sc-layer svg { display: block; width: 100%; height: 100%; }
+.sc-trees { opacity: 0; transition: opacity 2.5s ease; }
+.sc-trees.on { opacity: 1; }
+.sc-windows { opacity: 0; transition: opacity 4s ease; }
+.drift { animation: drift var(--dd, 40s) ease-in-out infinite alternate; }
+.sc-far.drift { --amp: 0.3vw; --dd: 46s; }
+.sc-trees.drift, .sc-clouds.drift { --amp: 0.6vw; --dd: 42s; }
+.sc-fence.drift, .sc-cottage.drift { --amp: 0.9vw; --dd: 40s; }
+.sc-hedge.drift { --amp: 1.3vw; --dd: 37s; }
+.sc-fore.drift { --amp: 2vw; --dd: 34s; }
+@keyframes drift { from { transform: translate3d(calc(var(--amp, 1vw) * -1), 0, 0); } to { transform: translate3d(var(--amp, 1vw), 0, 0); } }
+.cloud { position: absolute; left: 0; }
+.cloud svg { display: block; width: 100%; height: auto; }
+.cloud.move { animation: cloud var(--dur, 140s) linear infinite; }
+.smoke { position: absolute; left: 19vw; top: 15vh; width: 2.6vh; height: 2.6vh; border-radius: 50%; background: rgba(255, 255, 255, 0.75);
+         animation: smoke 6.6s ease-out infinite; opacity: 0; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.5); } 15% { opacity: 0.8; } 100% { opacity: 0; transform: translate(2vh, -11vh) scale(2.6); } }
+.tint { position: absolute; inset: 0; opacity: 0; transition: opacity 6s ease; }
+.tint-golden { background: radial-gradient(ellipse at 80% 90%, rgba(255, 170, 70, 0.35), rgba(255, 170, 70, 0) 65%), linear-gradient(180deg, rgba(255, 190, 110, 0.12), rgba(255, 150, 80, 0.2)); }
+.tint-dusk { background: linear-gradient(180deg, rgba(40, 34, 100, 0.25), rgba(70, 40, 100, 0.32)); }
+.boardglow { position: absolute; left: 6vw; right: 6vw; top: 24vh; bottom: 22vh;
+             background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 170, 0.75) 0%, rgba(255, 230, 160, 0.4) 45%, rgba(255, 230, 160, 0) 70%); }
+.dapple { position: absolute; width: 34vh; height: 24vh; border-radius: 50%; opacity: 0.4;
+          background: radial-gradient(ellipse, rgba(255, 250, 215, 0.6), rgba(255, 250, 215, 0) 70%);
+          animation: dapple 30s ease-in-out infinite alternate; }
+@keyframes dapple { 0% { transform: translate3d(-4vw, 0, 0) scale(0.9); opacity: 0.25; } 50% { opacity: 0.7; } 100% { transform: translate3d(5vw, 3vh, 0) scale(1.15); opacity: 0.3; } }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, rgba(40, 28, 16, 0) 58%, rgba(40, 28, 16, 0.38) 100%); }
+.fx-quiet .amb-fore * { animation-play-state: paused !important; }

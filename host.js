@@ -793,8 +793,8 @@
       ambSeen.season = g.season;
       HAmbient.setSeason(g.season);
     }
-    var steps = g.season * G.PICKS_PER_SEASON + Math.min(g.round, G.PICKS_PER_SEASON);
-    HAmbient.setDaylight(ph === 'final' ? 1 : steps / (G.SEASON_COUNT * G.PICKS_PER_SEASON));
+    // Each season runs morning → midday → golden hour → dusk, then resets.
+    HAmbient.setDaylight(ph === 'final' || ph === 'seasonEnd' ? 1 : Math.min(g.round, G.PICKS_PER_SEASON - 1) / (G.PICKS_PER_SEASON - 1) * 0.9);
     var rid = g.reveal ? g.reveal.season + '-' + g.reveal.round : null;
     if (ph === 'reveal' && ambSeen.reveal !== rid) { ambSeen.reveal = rid; HAmbient.setQuiet(true, revealDuration()); }
     if (ph !== ambSeen.phase) {
@@ -812,7 +812,7 @@
   function sceneOutsideGame() {
     if (ambSeen.phase === 'outside') return;
     ambSeen = { season: -1, phase: 'outside', reveal: null };
-    HAmbient.setQuiet(false); HAmbient.setFestival(false); HAmbient.setSeason(0); HAmbient.setDaylight(0.15);
+    HAmbient.setQuiet(false); HAmbient.setFestival(false); HAmbient.setSeason(0); HAmbient.setDaylight(0.2);
   }
 
   function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
